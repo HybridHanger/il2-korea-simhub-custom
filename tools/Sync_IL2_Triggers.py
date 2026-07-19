@@ -7,20 +7,26 @@ simhub_profile_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeIT
 simhub_joy_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\JoystickPluginSettings.json"
 
 joy_buttons = set()
-with open(il2_map_path, 'r', encoding='utf-8', errors='ignore') as f:
-    for line in f:
-        if "fire" in line and "action" in line:
-            match = re.search(r'joy\d+_b(\d+)', line)
-            if match:
-                joy_buttons.add(int(match.group(1)))
+try:
+    with open(il2_map_path, 'r', encoding='utf-8', errors='ignore') as f:
+        for line in f:
+            if "fire" in line and "action" in line:
+                match = re.search(r'joy\d+_b(\d+)', line)
+                if match:
+                    joy_buttons.add(int(match.group(1)))
+except Exception:
+    pass
 
 joy_names = []
 if os.path.exists(simhub_joy_path):
     with open(simhub_joy_path, 'r', encoding='utf-8') as f:
-        joy_data = json.load(f)
-        for j in joy_data.get("JoystickSettings", []):
-            if j.get("Enabled") and j.get("Name"):
-                joy_names.append(j["Name"])
+        try:
+            joy_data = json.load(f)
+            for j in joy_data.get("JoystickSettings", []):
+                if j.get("Enabled") and j.get("Name"):
+                    joy_names.append(j["Name"])
+        except Exception:
+            pass
 
 properties_to_check = []
 for b in joy_buttons:
@@ -61,7 +67,27 @@ for (var i = 0; i < props.length; i++) {{
     }}
 }}
 
-if (isFiring) return 100;
+if (!isFiring) return 0;
+
+var ax = $prop('IL2KoreaPlugin.IL2Korea.AccX');
+if (ax == null) return 100;
+
+if (typeof root.prevAx === 'undefined') root.prevAx = ax;
+var delta = Math.abs(ax - root.prevAx);
+root.prevAx = ax;
+
+if (typeof root.vibrationEnv === 'undefined') root.vibrationEnv = 0;
+
+// When the gun fires, AccX spikes wildly with deltas > 2.0 every few frames.
+// When out of ammo, delta drops to 0.0001.
+// We use a decaying envelope so the effect doesn't stutter on the 0 delta frames between shots.
+if (delta > 1.0) {{
+    root.vibrationEnv = 1.0;
+}} else {{
+    root.vibrationEnv = Math.max(0, root.vibrationEnv - 0.05); // Decays over 300ms
+}}
+
+if (root.vibrationEnv > 0) return 100;
 return 0;
 """
 
@@ -84,4 +110,3 @@ try:
         json.dump(data, f, indent=2)
 except Exception as e:
     pass
-
