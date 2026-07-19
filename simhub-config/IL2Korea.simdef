@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+  SimHub External Simulation Integration Definition
+  Game:    IL-2: Korea (Early Access)
+  Profile: IL-2: Korea Custom UDP
+  Port:    24321
+  ============================================================================
+
+  PURPOSE:
+  This .simdef file defines the binary telemetry contract between IL-2: Korea
+  and SimHub. It bypasses the legacy "IL-2 Sturmovik" game plugin which suffers
+  from a known 60-second parser buffer delay caused by Great Battles profile
+  incompatibilities.
+
+  INSTALLATION:
+  1. Copy this file to a stable location (e.g., C:\SimHub\ExternalSims\)
+  2. Create a matching .simlink file (see IL2Korea.simlink)
+  3. Place the .simlink in: %LOCALAPPDATA%\SimHub\ExternalSims\Registrations\
+  4. Restart SimHub
+
+  PACKET FORMAT:
+  Total payload: 44 bytes, Little-Endian
+  Update rate: 50Hz (decimation=1) or 25Hz (decimation=2)
+  ============================================================================
+-->
+<SimulationDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+  <!-- ======================================================================
+       IDENTITY
+       Defines how this simulation appears in SimHub's game selector
+       ====================================================================== -->
+  <Identity>
+    <Name>IL-2: Korea Custom</Name>
+    <UniqueId>il2korea_custom_udp</UniqueId>
+    <Author>Custom Profile</Author>
+    <Version>1.0.0</Version>
+    <Description>Custom UDP telemetry reader for IL-2: Korea Early Access. Reads raw motion/telemetry device binary streams directly, bypassing the legacy IL-2 Great Battles plugin to eliminate the 60-second parser buffer delay.</Description>
+  </Identity>
+
+  <!-- ======================================================================
+       PROCESS DETECTION
+       SimHub uses this to auto-detect when the game is running.
+       Leave Name empty to accept UDP traffic regardless of active process.
+       Set to "il2.exe" if you want SimHub to only listen when IL-2 is running.
+       ====================================================================== -->
+  <Process>
+    <Name>il2.exe</Name>
+  </Process>
+
+  <!-- ======================================================================
+       TELEMETRY PACKET DEFINITION
+       Defines the binary structure of each incoming UDP datagram.
+       All offsets are in bytes from the start of the UDP payload.
+       All multi-byte values use Little-Endian byte order.
+       ====================================================================== -->
+  <Telemetry>
+    <DefaultPort>24321</DefaultPort>
+    <Fields>
+
+      <!-- =================================================================
+           PACKET HEADER (Bytes 0-7)
+           ================================================================= -->
+
+      <!-- Packet_ID: Magic number identifying valid IL-2 telemetry packets.
+           Expected value: 0x494C0100 ("IL" + version 1.0)
+           Use this to validate incoming packets and discard garbage data. -->
+      <Field>
+        <Name>Packet_ID</Name>
+        <Type>UInt32</Type>
+        <Offset>0</Offset>
+        <Size>4</Size>
+        <Description>Packet identifier header (expected hex: 0x494C0100)</Description>
+      </Field>
+
+      <!-- Tick: Monotonically increasing frame counter.
+           1 tick = 1/50 second (20ms) at the physics engine rate.
+           Use for timing, interpolation, and detecting dropped packets. -->
+      <Field>
+        <Name>Tick</Name>
+        <Type>UInt32</Type>
+        <Offset>4</Offset>
+        <Size>4</Size>
+        <Description>Physics tick counter (1 unit = 1/50 second = 20ms)</Description>
+      </Field>
+
+      <!-- =================================================================
+           ORIENTATION - Euler Angles (Bytes 8-19)
+           All values in radians.
+           ================================================================= -->
+
+      <!-- Yaw: Heading/bearing around the vertical axis.
+           Range: 0 to 2*PI (0° to 360°)
+           0 = North, PI/2 = East, PI = South, 3*PI/2 = West -->
+      <Field>
+        <Name>Yaw</Name>
+        <Type>Single</Type>
+        <Offset>8</Offset>
+        <Size>4</Size>
+        <Description>Yaw (heading) in radians - rotation around vertical axis</Description>
+      </Field>
+
+      <!-- Pitch: Nose up/down angle.
+           Range: -PI/2 to +PI/2 (-90° to +90°)
+           Positive = nose up, Negative = nose down -->
+      <Field>
+        <Name>Pitch</Name>
+        <Type>Single</Type>
+        <Offset>12</Offset>
+        <Size>4</Size>
+        <Description>Pitch in radians - rotation around lateral axis</Description>
+      </Field>
+
+      <!-- Roll: Bank angle.
+           Range: -PI to +PI (-180° to +180°)
+           Positive = right wing down, Negative = left wing down -->
+      <Field>
+        <Name>Roll</Name>
+        <Type>Single</Type>
+        <Offset>16</Offset>
+        <Size>4</Size>
+        <Description>Roll (bank) in radians - rotation around longitudinal axis</Description>
+      </Field>
+
+      <!-- =================================================================
+           ROTATION / ANGULAR VELOCITY (Bytes 20-31)
+           All values in radians per second.
+           ================================================================= -->
+
+      <!-- Spin_X: Roll rate (angular velocity around longitudinal axis) -->
+      <Field>
+        <Name>Spin_X</Name>
+        <Type>Single</Type>
+        <Offset>20</Offset>
+        <Size>4</Size>
+        <Description>Roll rate in radians/sec - angular velocity around X axis</Description>
+      </Field>
+
+      <!-- Spin_Y: Pitch rate (angular velocity around lateral axis) -->
+      <Field>
+        <Name>Spin_Y</Name>
+        <Type>Single</Type>
+        <Offset>24</Offset>
+        <Size>4</Size>
+        <Description>Pitch rate in radians/sec - angular velocity around Y axis</Description>
+      </Field>
+
+      <!-- Spin_Z: Yaw rate (angular velocity around vertical axis) -->
+      <Field>
+        <Name>Spin_Z</Name>
+        <Type>Single</Type>
+        <Offset>28</Offset>
+        <Size>4</Size>
+        <Description>Yaw rate in radians/sec - angular velocity around Z axis</Description>
+      </Field>
+
+      <!-- =================================================================
+           LINEAR ACCELERATION (Bytes 32-43)
+           All values in meters per second squared (m/s²).
+           These are body-frame accelerations (aircraft-relative).
+           ================================================================= -->
+
+      <!-- Acc_X: Surge acceleration (forward/backward along fuselage)
+           Positive = forward acceleration, Negative = deceleration
+           Primary use: Acceleration/braking haptic feedback -->
+      <Field>
+        <Name>Acc_X</Name>
+        <Type>Single</Type>
+        <Offset>32</Offset>
+        <Size>4</Size>
+        <Description>Surge acceleration in m/s² - forward/backward along fuselage axis</Description>
+      </Field>
+
+      <!-- Acc_Y: Sway acceleration (left/right lateral)
+           Positive = rightward, Negative = leftward
+           Primary use: Lateral G-force haptic feedback -->
+      <Field>
+        <Name>Acc_Y</Name>
+        <Type>Single</Type>
+        <Offset>36</Offset>
+        <Size>4</Size>
+        <Description>Sway acceleration in m/s² - lateral (left/right) acceleration</Description>
+      </Field>
+
+      <!-- Acc_Z: Heave acceleration (up/down vertical)
+           Positive = upward (pilot pushed into seat), Negative = downward
+           Primary use: Vertical G-load, engine vibration, turbulence effects
+           At 1G level flight, this value ≈ 9.81 m/s² -->
+      <Field>
+        <Name>Acc_Z</Name>
+        <Type>Single</Type>
+        <Offset>40</Offset>
+        <Size>4</Size>
+        <Description>Heave acceleration in m/s² - vertical (up/down) acceleration</Description>
+      </Field>
+
+    </Fields>
+  </Telemetry>
+
+</SimulationDefinition>

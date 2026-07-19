@@ -1,0 +1,59 @@
+; =============================================================================
+; IL-2: Korea - Motion & Telemetry Device Configuration
+; =============================================================================
+;
+; PURPOSE:
+; These blocks should exist in your IL-2: Korea startup.cfg file.
+; Location: <IL-2 Korea Install Directory>\data\startup.cfg
+;
+; NOTE: If you already have these blocks in your startup.cfg, you do NOT
+; need to add them again. Just verify the port number matches what
+; the SimHub plugin expects (24321).
+;
+; IMPORTANT:
+; - Close IL-2: Korea BEFORE editing startup.cfg
+; - Make a backup of startup.cfg before modifying it
+; - Do NOT place these blocks inside any existing [KEY = ...] section
+; - Append them at the very bottom of the file
+;
+; NETWORK:
+; Both devices send to 127.0.0.1 (localhost) on port 24321, which is
+; where SimHub's Custom UDP listener will be waiting.
+;
+; If you need to send to multiple applications simultaneously, you can
+; add additional addresses using addr1, addr2, etc.:
+;   addr1 = "127.0.0.1:4321"
+;
+; =============================================================================
+
+; --- Motion Device Output ---
+; Provides orientation (Yaw/Pitch/Roll), angular velocity (Spin),
+; and linear acceleration (Acc) data for motion platforms and haptics.
+;
+; decimation = 1  -> Sends every physics frame (50 Hz)
+; decimation = 2  -> Sends every other frame (25 Hz)
+;
+; Use decimation=1 for the lowest latency motion response.
+; Use decimation=2 if you experience network congestion or CPU load issues.
+
+[KEY = motiondevice]
+    addr = "127.0.0.1"
+    decimation = 1
+    enable = true
+    port = 24321
+[END]
+
+; --- Telemetry Device Output ---
+; Provides extended flight data (airspeed, altitude, engine state, etc.)
+; on the same port. Some third-party tools differentiate between the two
+; streams using the packet header.
+;
+; decimation = 2 is recommended here since telemetry data changes more
+; slowly than motion data, reducing unnecessary network traffic.
+
+[KEY = telemetrydevice]
+    addr = "127.0.0.1"
+    decimation = 2
+    enable = true
+    port = 24321
+[END]

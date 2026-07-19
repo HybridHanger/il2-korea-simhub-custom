@@ -1,0 +1,71 @@
+<!--
+  IL-2: Korea Custom UDP Plugin - Project File
+  
+  BUILD INSTRUCTIONS:
+  1. Open this project in Visual Studio 2019+ or use dotnet CLI
+  2. Update the SimHub reference paths below to match YOUR SimHub installation
+  3. Build in Release mode
+  4. Copy the output DLL from bin\Release\ to your SimHub installation directory
+  5. Restart SimHub
+  
+  PREREQUISITES:
+  - .NET Framework 4.8 SDK
+  - SimHub installed (for assembly references)
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>IL2KoreaUdpPlugin</RootNamespace>
+    <AssemblyName>IL2KoreaUdpPlugin</AssemblyName>
+    <OutputType>Library</OutputType>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    
+    <!-- Output directly to SimHub directory for development convenience.
+         Comment this out for production builds. -->
+    <!-- <OutputPath>C:\Program Files (x86)\SimHub\</OutputPath> -->
+  </PropertyGroup>
+
+  <!-- =======================================================================
+       SimHub Assembly References
+       
+       IMPORTANT: Update these paths to match your SimHub installation!
+       Common locations:
+         C:\Program Files (x86)\SimHub\
+         C:\Program Files\SimHub\
+         D:\SimHub\
+       ======================================================================= -->
+  <ItemGroup>
+    <!-- SimHub core plugin interfaces (IPlugin, IDataPlugin, PluginManager) -->
+    <Reference Include="SimHub.Plugins">
+      <HintPath>C:\Program Files (x86)\SimHub\SimHub.Plugins.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Game data structures and common types -->
+    <Reference Include="GameReaderCommon">
+      <HintPath>C:\Program Files (x86)\SimHub\GameReaderCommon.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- SimHub logging infrastructure -->
+    <Reference Include="SimHub.Logging">
+      <HintPath>C:\Program Files (x86)\SimHub\SimHub.Logging.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    
+    <!-- log4net dependency for SimHub logging -->
+    <Reference Include="log4net">
+      <HintPath>C:\Program Files (x86)\SimHub\log4net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- .NET Framework system assemblies for UDP networking -->
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Net" />
+  </ItemGroup>
+
+</Project>

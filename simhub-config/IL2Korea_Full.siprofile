@@ -1,0 +1,546 @@
+{
+  "CarChoices": [],
+  "IncludeOutputSettingsInProfile": false,
+  "UnmuteEffectsAfterSimhubRestart": true,
+  "EffectsContainers": [
+    {
+      "Name": "Engine Vibration",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 75.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var raw = $prop('IL2Korea.AccZ'); var dynamic = Math.abs(raw - 9.81); var deadzone = 0.5; var scale = 10.0; if (dynamic < deadzone) return 0; return Math.min(((dynamic - deadzone) / scale) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "ee6057d7-7794-4835-9bfb-ad0a5709274e",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 80,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 30,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Structural Stress",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 50.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); var ay = $prop('IL2Korea.AccY'); var az = $prop('IL2Korea.AccZ'); var total = Math.sqrt(ax*ax + ay*ay + az*az) / 9.81; var threshold = 2.5; if (total < threshold) return 0; return Math.min(((total - threshold) / 4.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "b37c9bf6-8b59-41e8-b3ff-da5518d8901d",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 25,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 10,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Forward Acceleration",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 80.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge <= 0) return 0; return Math.min((surge / 5.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "48e97aa4-88cb-45d1-88dd-8b0cdc68e28a",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 40,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 15,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Deceleration / Drag",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 70.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge >= 0) return 0; return Math.min((Math.abs(surge) / 5.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "712a241a-7dd8-4d99-8211-619ae09fb28e",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 40,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 15,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Left Lateral G",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 65.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway >= -0.3) return 0; return Math.min(((Math.abs(sway) - 0.3) / 8.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "cb7f419b-3afd-45c9-8664-ae729cb54c6c",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 35,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 15,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Right Lateral G",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 65.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway <= 0.3) return 0; return Math.min(((sway - 0.3) / 8.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "c1b0216b-e2a7-44b7-9db2-f5abb2534e7a",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 35,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 15,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Vertical G-Load",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 85.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var gLoad = az / 9.81; var deviation = Math.abs(gLoad - 1.0); if (deviation < 0.3) return 0; return Math.min(((deviation - 0.3) / 4.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "54f70bda-c9d3-4c45-b5c2-98d55711f850",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 50,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 20,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Stall Buffet",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 90.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var dev = Math.abs(az - 9.81); if (dev < 3.0) return 0; return Math.min(((dev - 3.0) / 15.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "4edceae8-57c5-4412-bf48-173ba14ac263",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 200,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 80,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Turbulence",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 60.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sx = $prop('IL2Korea.SpinX'); var sy = $prop('IL2Korea.SpinY'); var sz = $prop('IL2Korea.SpinZ'); var totalSpin = Math.sqrt(sx*sx + sy*sy + sz*sz); var threshold = 0.1; if (totalSpin < threshold) return 0; return Math.min(((totalSpin - threshold) / 2.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "772e4701-8cfe-4b31-b436-d37c55264cdd",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 120,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 40,
+        "OutputType": "ToneOutput"
+      }
+    },
+    {
+      "Name": "Gun Recoil (Simulated)",
+      "ContainerType": "CustomEffectContainer",
+      "IsEnabled": true,
+      "Gain": 40.0,
+      "FrontLeftFormula": {
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); if (ax >= -1.0) return 0; var spike = Math.abs(ax) - 1.0; return Math.min((spike / 3.0) * 100, 100);"
+      },
+      "FrontRightFormula": {
+        "Expression": ""
+      },
+      "RearLeftFormula": {
+        "Expression": ""
+      },
+      "RearRightFormula": {
+        "Expression": ""
+      },
+      "ForceFrequencies": false,
+      "FrontLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "FrontRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearLeftFrequencyFormula": {
+        "Expression": ""
+      },
+      "RearRightFrequencyFormula": {
+        "Expression": ""
+      },
+      "AlwaysExecute": false,
+      "ContainerId": "bda0fdfb-4685-4d45-aa28-6172de4fa563",
+      "AggregationMode": "Mono",
+      "Filter": {
+        "GammaValue": 1.0,
+        "InputGain": 100.0,
+        "MinimumForce": 0,
+        "Threshold": 0,
+        "FilterType": "GammaFilter"
+      },
+      "Output": {
+        "UseHighFrequency": false,
+        "HighFrequency": 250,
+        "WhiteNoise": 10,
+        "UseWhiteNoise": false,
+        "FrequencyBasedOnPreFilter": false,
+        "UsePrehemptiveMode": false,
+        "Frequency": 100,
+        "OutputType": "ToneOutput"
+      }
+    }
+  ],
+  "AutoCalibrationRatio2": 50,
+  "OutputMode": 1,
+  "GlobalGain": 50.0,
+  "UseProfileGain": false,
+  "LastLoaded": "2024-01-01T00:00:00",
+  "Name": "IL-2 Korea Full Custom",
+  "ProfileId": "d30d6488-e3de-4508-92be-5d69f1056d93",
+  "GameCode": null,
+  "CarChoice": null
+}

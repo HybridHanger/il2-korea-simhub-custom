@@ -1,0 +1,234 @@
+{
+  "_comment": "SimHub ShakeIt Bass Shaker Profile for IL-2: Korea Custom UDP Telemetry",
+  "_version": "1.0.0",
+  "_description": "Pre-configured ShakeIt Bass Shaker effects profile using IL-2: Korea custom UDP telemetry properties. Import into SimHub ShakeIt or use as a reference for manual configuration.",
+  "_instructions": [
+    "1. Open SimHub -> ShakeIt Bass Shakers (or ShakeIt Motors)",
+    "2. Create a new profile named 'IL-2: Korea Custom'",
+    "3. Add effects matching the groups below",
+    "4. For each effect, set the source to 'JavaScript' and paste the formula",
+    "5. Adjust gain and frequency to taste with your specific transducers"
+  ],
+
+  "profileName": "IL-2: Korea Custom",
+  "gameFilter": "il2.exe",
+  "enabled": true,
+
+  "effectGroups": [
+    {
+      "groupName": "Engine & Airframe",
+      "description": "Vibrations from the aircraft powerplant and structural resonance",
+      "effects": [
+        {
+          "effectName": "Engine Vibration",
+          "enabled": true,
+          "description": "Vertical vibration correlated with engine load and RPM. In the absence of direct RPM data, we derive intensity from vertical acceleration deviations.",
+          "sourceProperty": "IL2Korea.AccZ",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var raw = $prop('IL2Korea.AccZ'); var dynamic = Math.abs(raw - 9.81); var deadzone = 0.5; var scale = 10.0; if (dynamic < deadzone) return 0; return Math.min(((dynamic - deadzone) / scale) * 100, 100);",
+          "gain": 75,
+          "frequencyHz": {
+            "min": 30,
+            "max": 80,
+            "description": "Low-frequency rumble matching piston engine harmonics (WW2/Korea-era radials and inlines typically 1800-2700 RPM = 30-45 Hz fundamental)"
+          },
+          "outputChannel": "all",
+          "notes": "Start with gain 75, increase if vibration feels too subtle. Reduce deadzone to 0.2 for more sensitivity."
+        },
+        {
+          "effectName": "Structural Stress",
+          "enabled": true,
+          "description": "High-G structural creaking and airframe stress feedback. Activates during high-G maneuvers when total acceleration exceeds normal flight loads.",
+          "sourceProperty": "IL2Korea.AccX, IL2Korea.AccY, IL2Korea.AccZ",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); var ay = $prop('IL2Korea.AccY'); var az = $prop('IL2Korea.AccZ'); var total = Math.sqrt(ax*ax + ay*ay + az*az) / 9.81; var threshold = 2.5; if (total < threshold) return 0; return Math.min(((total - threshold) / 4.0) * 100, 100);",
+          "gain": 50,
+          "frequencyHz": {
+            "min": 10,
+            "max": 25,
+            "description": "Very low frequency stress/creaking - felt more than heard"
+          },
+          "outputChannel": "all",
+          "notes": "Threshold of 2.5G means this only kicks in during hard maneuvering. Adjust threshold based on aircraft type."
+        }
+      ]
+    },
+    {
+      "groupName": "G-Forces",
+      "description": "Acceleration-based effects for surge, sway, and heave feedback",
+      "effects": [
+        {
+          "effectName": "Forward Acceleration",
+          "enabled": true,
+          "description": "Throttle-up and dive acceleration pushing pilot into seat back",
+          "sourceProperty": "IL2Korea.AccX",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge <= 0) return 0; return Math.min((surge / 5.0) * 100, 100);",
+          "gain": 80,
+          "frequencyHz": {
+            "min": 15,
+            "max": 40,
+            "description": "Mid-low frequency push sensation"
+          },
+          "outputChannel": "rear",
+          "notes": "Route to rear/seat-back transducers for forward push sensation"
+        },
+        {
+          "effectName": "Deceleration / Drag",
+          "enabled": true,
+          "description": "Landing flare, speed brakes, combat damage drag pulling pilot forward",
+          "sourceProperty": "IL2Korea.AccX",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge >= 0) return 0; return Math.min((Math.abs(surge) / 5.0) * 100, 100);",
+          "gain": 70,
+          "frequencyHz": {
+            "min": 15,
+            "max": 40,
+            "description": "Mid-low frequency drag sensation"
+          },
+          "outputChannel": "front",
+          "notes": "Route to front/chest transducers for braking sensation"
+        },
+        {
+          "effectName": "Left Lateral G",
+          "enabled": true,
+          "description": "Leftward body force during right turns and sideslip",
+          "sourceProperty": "IL2Korea.AccY",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway >= -0.3) return 0; return Math.min(((Math.abs(sway) - 0.3) / 8.0) * 100, 100);",
+          "gain": 65,
+          "frequencyHz": {
+            "min": 15,
+            "max": 35,
+            "description": "Lateral force frequency"
+          },
+          "outputChannel": "left",
+          "notes": "Route to left-side transducers"
+        },
+        {
+          "effectName": "Right Lateral G",
+          "enabled": true,
+          "description": "Rightward body force during left turns and sideslip",
+          "sourceProperty": "IL2Korea.AccY",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway <= 0.3) return 0; return Math.min(((sway - 0.3) / 8.0) * 100, 100);",
+          "gain": 65,
+          "frequencyHz": {
+            "min": 15,
+            "max": 35,
+            "description": "Lateral force frequency"
+          },
+          "outputChannel": "right",
+          "notes": "Route to right-side transducers"
+        },
+        {
+          "effectName": "Vertical G-Load",
+          "enabled": true,
+          "description": "Positive and negative G-load felt through the seat. Intensifies during pullups, pushdowns, and turbulence.",
+          "sourceProperty": "IL2Korea.AccZ",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var gLoad = az / 9.81; var deviation = Math.abs(gLoad - 1.0); if (deviation < 0.3) return 0; return Math.min(((deviation - 0.3) / 4.0) * 100, 100);",
+          "gain": 85,
+          "frequencyHz": {
+            "min": 20,
+            "max": 50,
+            "description": "Seat-of-pants G-load feel"
+          },
+          "outputChannel": "seat",
+          "notes": "Primary G-feel effect. Route to seat-bottom transducers. 0.3G deadzone eliminates gentle flight noise."
+        }
+      ]
+    },
+    {
+      "groupName": "Turbulence & Buffet",
+      "description": "Atmospheric and aerodynamic disturbance effects",
+      "effects": [
+        {
+          "effectName": "Stall Buffet",
+          "enabled": true,
+          "description": "Rapid oscillation indicating aerodynamic stall onset. High-frequency shaking intensifies as angle of attack exceeds critical value.",
+          "sourceProperty": "IL2Korea.AccZ",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var dev = Math.abs(az - 9.81); if (dev < 3.0) return 0; return Math.min(((dev - 3.0) / 15.0) * 100, 100);",
+          "gain": 90,
+          "frequencyHz": {
+            "min": 80,
+            "max": 200,
+            "description": "High-frequency buffet matching aerodynamic flutter"
+          },
+          "outputChannel": "all",
+          "notes": "High threshold (3.0 m/s²) ensures this only triggers during significant aerodynamic events. High frequency makes it distinctly different from engine vibration."
+        },
+        {
+          "effectName": "Turbulence",
+          "enabled": true,
+          "description": "General atmospheric turbulence derived from combined acceleration noise across all axes.",
+          "sourceProperty": "IL2Korea.SpinX, IL2Korea.SpinY, IL2Korea.SpinZ",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sx = $prop('IL2Korea.SpinX'); var sy = $prop('IL2Korea.SpinY'); var sz = $prop('IL2Korea.SpinZ'); var totalSpin = Math.sqrt(sx*sx + sy*sy + sz*sz); var threshold = 0.1; if (totalSpin < threshold) return 0; return Math.min(((totalSpin - threshold) / 2.0) * 100, 100);",
+          "gain": 60,
+          "frequencyHz": {
+            "min": 40,
+            "max": 120,
+            "description": "Mid-to-high frequency atmospheric disturbance"
+          },
+          "outputChannel": "all",
+          "notes": "Uses angular velocity magnitude as a proxy for turbulence intensity. Turbulence causes rapid random rotations across all axes."
+        }
+      ]
+    },
+    {
+      "groupName": "Weapons & Events",
+      "description": "Combat-related haptic effects (limited by available telemetry)",
+      "effects": [
+        {
+          "effectName": "Gun Recoil (Simulated)",
+          "enabled": true,
+          "description": "Approximates weapons fire recoil using sudden negative surge (Acc_X) spikes. Since IL-2 telemetry doesn't provide a direct 'firing' flag, we detect rapid deceleration pulses that correlate with gun discharge.",
+          "sourceProperty": "IL2Korea.AccX",
+          "useJavaScript": true,
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); if (ax >= -1.0) return 0; var spike = Math.abs(ax) - 1.0; return Math.min((spike / 3.0) * 100, 100);",
+          "gain": 40,
+          "frequencyHz": {
+            "min": 100,
+            "max": 250,
+            "description": "Sharp high-frequency snap for weapons discharge feel"
+          },
+          "outputChannel": "front",
+          "notes": "EXPERIMENTAL: This is an approximation. Gun recoil creates brief negative surge spikes. May also trigger during rapid deceleration events. Adjust the -1.0 threshold based on observed telemetry."
+        }
+      ]
+    }
+  ],
+
+  "motionPlatform": {
+    "_comment": "Motion platform axis mappings for full 3DOF/6DOF rigs",
+    "enabled": false,
+    "axes": [
+      {
+        "axisName": "Roll",
+        "sourceProperty": "IL2Korea.Roll",
+        "formula": "var r = $prop('IL2Korea.Roll') * (180/Math.PI); return Math.min(Math.max((r/30)*50+50, 0), 100);",
+        "rangeDegreesMax": 30,
+        "smoothing": 0.3,
+        "notes": "Set rangeDegreesMax to match your rig's physical roll limit"
+      },
+      {
+        "axisName": "Pitch",
+        "sourceProperty": "IL2Korea.Pitch",
+        "formula": "var p = $prop('IL2Korea.Pitch') * (180/Math.PI); return Math.min(Math.max((p/25)*50+50, 0), 100);",
+        "rangeDegreesMax": 25,
+        "smoothing": 0.3,
+        "notes": "Set rangeDegreesMax to match your rig's physical pitch limit"
+      },
+      {
+        "axisName": "Yaw",
+        "sourceProperty": "IL2Korea.SpinZ",
+        "formula": "var y = $prop('IL2Korea.SpinZ') * (180/Math.PI); return Math.min(Math.max((y/15)*50+50, 0), 100);",
+        "rangeDegreesMax": 15,
+        "smoothing": 0.5,
+        "notes": "Uses yaw RATE for motion washout. Higher smoothing prevents jerky yaw motion."
+      }
+    ]
+  }
+}

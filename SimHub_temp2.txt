@@ -1,0 +1,122 @@
+﻿[2026-07-18 19:39:55,339] INFO - Starting SimHub v9.11.21 (build time : 02/07/2026 11:37:04)
+[2026-07-18 19:39:55,343] INFO - Requesting high windows timer resolution (initial)
+[2026-07-18 19:39:55,345] INFO - Windows Timer resolution: Current resolution after starting is 5000 for a target of 5000 (was 10000 before)
+[2026-07-18 19:39:55,347] INFO - Windows Defender Controlled Folder Access : likely to be disabled
+[2026-07-18 19:39:55,347] INFO - Administrator privileges : False 
+[2026-07-18 19:39:55,347] INFO - OS version : Microsoft Windows NT 10.0.26200.0, Windows 10.0.26200
+[2026-07-18 19:39:55,352] INFO - License : 7ab50caa-d246-4484-9b7d-f2b0f8028b8c, SimHub Licensed edition, Valid
+[2026-07-18 19:39:55,352] INFO - Process priority : Normal
+[2026-07-18 19:39:55,364] INFO - Sound card changes notification registered
+[2026-07-18 19:39:55,368] INFO - Searching for game readers
+[2026-07-18 19:39:55,493] INFO - 112 game readers loaded
+[2026-07-18 19:39:55,525] INFO - Scanning for installed steam games
+[2026-07-18 19:39:55,541] INFO - Creating main window
+[2026-07-18 19:39:56,173] INFO - (Re)Starting Custom_444c2bf2-5c2d-4bfa-8d22-3cbc55d3f750 Game Manager and plugin manager
+[2026-07-18 19:39:56,179] INFO - Creating Korea game manager (SimHub.Plugins.CustomGames.ControllerGameManager)
+[2026-07-18 19:39:56,191] INFO - Custom_444c2bf2-5c2d-4bfa-8d22-3cbc55d3f750 game manager created
+[2026-07-18 19:39:56,194] INFO - Creating plugin manager with plugins : SerialDashPlugin, AudioControlPlugin, ControlMapperPlugin, JoystickPlugin, GraphicalDashPlugin, DevicesPlugin, KeyboardEmulatorPlugin, IL2KoreaPlugin, LMU_NeoRedPlugin, LovelyCarDataPlugin, SuperDeltaPlugin, UDPConnectorDataPlugin, ViperDataPlugin, ShakeITBSV3Plugin, ShakeITMotorsV3Plugin, ShakeItWindPlugin, LapHitoryPlugin
+[2026-07-18 19:39:56,221] INFO - Creating SimHub.Plugins.AudioControl.AudioPlayPlugin plugin
+[2026-07-18 19:39:56,223] INFO - Creating SimHub.Plugins.DataPlugins.SystemInfosProvider plugin
+[2026-07-18 19:39:56,226] INFO - Creating SimHub.Plugins.DataPlugins.Shell.ShellPlugin plugin
+[2026-07-18 19:39:56,226] INFO - Creating SimHub.Plugins.DataPlugins.PersistantTracker.PersistantTrackerPlugin plugin
+[2026-07-18 19:39:56,228] INFO - Creating SimHub.Plugins.DataPlugins.DataCore.DataCorePlugin plugin
+[2026-07-18 19:39:56,229] INFO - Creating SimHub.Plugins.Web.WebPlugin plugin
+[2026-07-18 19:39:56,238] INFO - Creating DaZD.UDPConnector.UDPConnectorDataPlugin plugin
+[2026-07-18 19:39:56,239] INFO - Creating IL2KoreaUdpPlugin.IL2KoreaPlugin plugin
+[2026-07-18 19:39:56,239] INFO - Creating LovelyDataToSimHub.Plugin.LovelyCarDataPlugin plugin
+[2026-07-18 19:39:56,240] INFO - Creating NeoRed.lmuDataPlugin.LMU_NeoRedPlugin plugin
+[2026-07-18 19:39:56,242] INFO - Creating SimHub.Plugins.AudioControl.AudioControlPlugin plugin
+[2026-07-18 19:39:56,244] INFO - Creating SimHub.Plugins.InputPlugins.JoystickPlugin plugin
+[2026-07-18 19:39:56,246] INFO - Creating SimHub.Plugins.Devices.DevicesPlugin plugin
+[2026-07-18 19:39:56,247] INFO - Creating SimHub.Plugins.DataPlugins.ShakeItWind.ShakeItWindPlugin plugin
+[2026-07-18 19:39:56,247] INFO - Creating SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITBSV3Plugin plugin
+[2026-07-18 19:39:56,248] INFO - Creating SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITMotorsV3Plugin plugin
+[2026-07-18 19:39:56,249] INFO - Creating SimHub.Plugins.DataPlugins.PersistantTracker.LapHitoryPlugin plugin
+[2026-07-18 19:39:56,249] INFO - Creating SimHub.Plugins.OutputPlugins.Dash.SerialDashPlugin plugin
+[2026-07-18 19:39:56,264] INFO - Creating SimHub.Plugins.OutputPlugins.ControlRemapper.ControlMapperPlugin plugin
+[2026-07-18 19:39:56,264] INFO - Creating SimHub.Plugins.OutputPlugins.GraphicalDash.GraphicalDashPlugin plugin
+[2026-07-18 19:39:56,267] INFO - Creating SimHub.Plugins.KeyboardEmulator.KeyboardEmulatorPlugin plugin
+[2026-07-18 19:39:56,267] INFO - Creating SuperDelta.SuperDeltaPlugin plugin
+[2026-07-18 19:39:56,268] INFO - Creating Viper.PluginCalcLngWheelSlip.ViperDataPlugin plugin
+[2026-07-18 19:39:56,269] INFO - Initializing SimHub.Plugins.DataPlugins.DataCore.DataCorePlugin plugin
+[2026-07-18 19:39:56,356] INFO - Initializing SimHub.Plugins.DataPlugins.SystemInfosProvider plugin
+[2026-07-18 19:39:56,380] INFO - Initializing SimHub.Plugins.DataPlugins.PersistantTracker.PersistantTrackerPlugin plugin
+[2026-07-18 19:39:56,383] INFO - Initializing DaZD.UDPConnector.UDPConnectorDataPlugin plugin
+[2026-07-18 19:39:56,385] INFO - Initializing IL2KoreaUdpPlugin.IL2KoreaPlugin plugin
+[2026-07-18 19:39:56,387] INFO - [IL2Korea] UDP listener started on port 24321
+[2026-07-18 19:39:56,387] INFO - [IL2Korea] Plugin initialized. Listening on UDP port 24321
+[2026-07-18 19:39:56,387] INFO - Initializing LovelyDataToSimHub.Plugin.LovelyCarDataPlugin plugin
+[2026-07-18 19:39:56,388] INFO - Initializing NeoRed.lmuDataPlugin.LMU_NeoRedPlugin plugin
+[2026-07-18 19:39:56,402] INFO - [NeoRed Fusion] Initialized. Version: 1.6.0.5
+[2026-07-18 19:39:56,402] INFO - Initializing SimHub.Plugins.AudioControl.AudioControlPlugin plugin
+[2026-07-18 19:39:56,403] INFO - Initializing SimHub.Plugins.Devices.DevicesPlugin plugin
+[2026-07-18 19:39:56,936] INFO - Loaded device : Simagic Haptic Pedals Reactor (P1000/P2000/P700/P500) (Simagic Haptic Pedals Reactor (P1000/P2000/P700/P500), A974E20A-A714-467D-B55A-7DEE2BA3896C)
+[2026-07-18 19:39:57,678] INFO - Loaded device : GSI GXL V2 (GSI GXL V2, DEC2C70A-4AA1-4E78-A022-2EEFE13C8A9A)
+[2026-07-18 19:39:57,685] INFO - Loaded device : Pokornyi Engineering RALLY (Pokornyi Engineering RALLY, 37ECF604-B32D-44DA-851F-3C860ADC98CE)
+[2026-07-18 19:39:57,685] INFO - Initializing SimHub.Plugins.DataPlugins.ShakeItWind.ShakeItWindPlugin plugin
+[2026-07-18 19:39:57,706] INFO - Initializing SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITBSV3Plugin plugin
+[2026-07-18 19:39:57,833] INFO - Initializing SimHub.Plugins.DataPlugins.ShakeItV3.ShakeITMotorsV3Plugin plugin
+[2026-07-18 19:39:57,926] INFO - Initializing SimHub.Plugins.DataPlugins.PersistantTracker.LapHitoryPlugin plugin
+[2026-07-18 19:39:57,927] INFO - Initializing SimHub.Plugins.OutputPlugins.ControlRemapper.ControlMapperPlugin plugin
+[2026-07-18 19:39:58,019] INFO - Initializing SuperDelta.SuperDeltaPlugin plugin
+[2026-07-18 19:39:58,021] INFO - Starting SuperDelta Plugin
+[2026-07-18 19:39:58,021] INFO - SuperDelta Plugin initialized
+[2026-07-18 19:39:58,021] INFO - Initializing Viper.PluginCalcLngWheelSlip.ViperDataPlugin plugin
+[2026-07-18 19:39:58,023] INFO - Plugin Viper.PluginCalcLngWheelSlip - Default settings loaded.
+[2026-07-18 19:39:58,023] INFO - Plugin Viper.PluginCalcLngWheelSlip - Data file C:\Program Files (x86)\SimHub\PluginsData\Common\Viper.PluginCalcLngWheelSlip.data.json loaded.
+[2026-07-18 19:39:58,023] INFO - Initializing SimHub.Plugins.AudioControl.AudioPlayPlugin plugin
+[2026-07-18 19:39:58,024] INFO - Initializing SimHub.Plugins.DataPlugins.Shell.ShellPlugin plugin
+[2026-07-18 19:39:58,026] INFO - Initializing SimHub.Plugins.InputPlugins.JoystickPlugin plugin
+[2026-07-18 19:39:58,029] INFO - Initializing SimHub.Plugins.KeyboardEmulator.KeyboardEmulatorPlugin plugin
+[2026-07-18 19:39:58,033] INFO - Initializing SimHub.Plugins.OutputPlugins.Dash.SerialDashPlugin plugin
+[2026-07-18 19:39:58,280] INFO - Starting Arduino in Single USB mode
+[2026-07-18 19:39:58,290] INFO - Initializing SimHub.Plugins.OutputPlugins.GraphicalDash.GraphicalDashPlugin plugin
+[2026-07-18 19:39:58,434] INFO - Initializing SimHub.Plugins.Web.WebPlugin plugin
+[2026-07-18 19:39:58,501] INFO - Web plugin suggested IP :192.168.0.11
+[2026-07-18 19:39:58,504] INFO - Plugin manager correctly initialized
+[2026-07-18 19:39:58,505] INFO - Loading plugins controls
+[2026-07-18 19:39:58,511] INFO - Web plugin listening to 8888 (User friendly port)
+[2026-07-18 19:39:58,760] INFO - JoystickManager : Found P2000_Haptic, Shifter, Heusinkveld_Sim_Pedals_Sprint, Keychron_Link_, HE_SIM_HANDBRAKE, VPC_ACE-Torq_Rudder, _VKBsim_Gunfighter_MCG_Ultimate_Twist_, LEFT_VPC_MongoosT-50CM3
+[2026-07-18 19:39:58,829] INFO - Game successfully loaded
+[2026-07-18 19:39:58,948] INFO - Device Status changed : Simagic Haptic Pedals Reactor (P1000/P2000/P700/P500) : Connected
+[2026-07-18 19:40:01,978] INFO - Arduino scan COM5 - Shifter (USB Serial Device) (0x8038, 0x2348), Unrecognized (1x)
+[2026-07-18 19:40:02,097] INFO - Found one device on COM4 named {
+  "ConnectedModel": "j",
+  "Features": "GNIJPXV",
+  "UniqueId": "336d93c3-c1ed-4e8d-b489-e87f3154f641",
+  "DeviceName": "SimHub Dash",
+  "MotorsCount": 2,
+  "PortName": "COM4",
+  "ExpandedFeatures": [
+    "mcutype",
+    "keepalive",
+    "Gear",
+    "Motors"
+  ],
+  "MotorsBoard": "PWMFan",
+  "MCUModel": "ATmega328P",
+  "USBDeviceName": " (USB Serial Device)"
+}
+[2026-07-18 19:40:02,271] INFO - Active track changed : DT__260718073956  
+[2026-07-18 19:40:02,272] INFO - Game connected
+[2026-07-18 19:40:02,295] INFO - UDPConnector listening to 127.0.0.1 on port 20888
+[2026-07-18 19:40:02,607] INFO - Connected to device on COM4 named SimHub Dash (@115200bps)
+[2026-07-18 19:40:07,277] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change
+[2026-07-18 19:40:08,108] INFO - Arduino scan COM3 - Sound Blaster X3 (USB Serial Device) (0x3264, 0x041E), Unrecognized (1x)
+[2026-07-18 19:40:38,927] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change
+[2026-07-18 19:41:06,438] INFO - Korea game process detected (IL2Series, Admin : False)
+[2026-07-18 19:45:00,319] INFO - Korea game process not detected
+[2026-07-18 19:45:00,327] INFO - Game disconnected
+[2026-07-18 19:45:00,328] INFO - UDPConnector stopped listening
+[2026-07-18 19:45:05,344] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change
+[2026-07-18 19:45:29,294] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change
+[2026-07-18 20:01:26,894] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change
+[2026-07-18 20:16:19,069] INFO - Monitor power state changed OFF
+[2026-07-18 20:16:19,077] INFO - Device Status changed : Pokornyi Engineering RALLY : Suspended
+[2026-07-18 20:16:19,077] INFO - Device Status changed : GSI GXL V2 : Suspended
+[2026-07-18 20:16:19,114] INFO - Device Status changed : Simagic Haptic Pedals Reactor (P1000/P2000/P700/P500) : Suspended
+[2026-07-18 20:48:19,522] INFO - Monitor power state changed ON
+[2026-07-18 20:48:19,526] INFO - Device Status changed : GSI GXL V2 : Scanning
+[2026-07-18 20:48:19,526] INFO - Device Status changed : Pokornyi Engineering RALLY : Scanning
+[2026-07-18 20:48:19,584] INFO - Device Status changed : Simagic Haptic Pedals Reactor (P1000/P2000/P700/P500) : Connected
+[2026-07-18 20:48:24,743] INFO - BassShakers: Requiring audio interfaces rebuild after game start or audio settings change

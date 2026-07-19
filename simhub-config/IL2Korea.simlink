@@ -1,0 +1,24 @@
+; =============================================================================
+; SimHub External Simulation Integration - Registration Link File
+; =============================================================================
+;
+; PURPOSE:
+; This .simlink file tells SimHub where to find the IL-2: Korea .simdef
+; definition. SimHub scans the registrations directory on startup to
+; discover available external simulation integrations.
+;
+; INSTALLATION:
+; 1. Edit the path below to match where you placed IL2Korea.simdef
+; 2. Copy this file to:
+;      %LOCALAPPDATA%\SimHub\ExternalSims\Registrations\IL2Korea.simlink
+;
+;    The full path is typically:
+;      C:\Users\<YourUsername>\AppData\Local\SimHub\ExternalSims\Registrations\
+;
+; 3. Restart SimHub for the registration to take effect
+;
+; NOTE: The path below must be an absolute path to your .simdef file.
+;       Update it to reflect your actual installation location.
+; =============================================================================
+
+C:\SimHub\ExternalSims\IL2Korea.simdef
