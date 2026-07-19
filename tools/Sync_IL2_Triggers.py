@@ -61,20 +61,8 @@ for (var i = 0; i < props.length; i++) {{
     }}
 }}
 
-if (!isFiring) return 0;
-
-var ax = $prop('IL2KoreaPlugin.IL2Korea.AccX');
-if (ax == null) return 100; 
-
-// Track frame-to-frame vibration (Delta)
-if (typeof root.prevAx === 'undefined') root.prevAx = ax;
-var delta = Math.abs(ax - root.prevAx);
-root.prevAx = ax;
-
-// When a gun fires, it produces high-frequency vibration, causing acceleration to jump rapidly.
-// If the gun is empty, acceleration is smooth, and delta is very small.
-if (delta < 0.05) return 0; 
-return 100;
+if (isFiring) return 100;
+return 0;
 """
 
 try:
@@ -96,3 +84,4 @@ try:
         json.dump(data, f, indent=2)
 except Exception as e:
     pass
+
