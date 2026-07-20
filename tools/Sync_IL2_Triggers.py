@@ -1,45 +1,30 @@
-import os
 import re
-import json
+import sys
+from simhub_profile import load_json, write_json_safely
 
 il2_map_path = r"C:\Program Files\IL2Series\game\data\Input\current.map"
 simhub_profile_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeITBassShakersSettingsV2.json"
-simhub_joy_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\JoystickPluginSettings.json"
-
-joy_buttons = set()
+joy_bindings = set()
 try:
     with open(il2_map_path, 'r', encoding='utf-8', errors='ignore') as f:
         for line in f:
             if "fire" in line and "action" in line:
-                match = re.search(r'joy\d+_b(\d+)', line)
+                match = re.search(r'joy(\d+)_b(\d+)', line)
                 if match:
-                    joy_buttons.add(int(match.group(1)))
-except Exception:
-    pass
+                    joy_bindings.add((int(match.group(1)), int(match.group(2))))
+except OSError as error:
+    sys.exit(f"ERROR: Could not read IL-2 bindings: {error}")
 
-joy_names = []
-if os.path.exists(simhub_joy_path):
-    with open(simhub_joy_path, 'r', encoding='utf-8') as f:
-        try:
-            joy_data = json.load(f)
-            for j in joy_data.get("JoystickSettings", []):
-                if j.get("Enabled") and j.get("Name"):
-                    joy_names.append(j["Name"])
-        except Exception:
-            pass
+if not joy_bindings:
+    sys.exit("ERROR: No IL-2 fire bindings were found; SimHub was not changed.")
 
 properties_to_check = []
-for b in joy_buttons:
-    for name in joy_names:
-        properties_to_check.append(f"JoystickPlugin.{name}_B{b:02d}")
-        properties_to_check.append(f"InputStatus.JoystickPlugin.{name}_B{b:02d}")
-        properties_to_check.append(f"{name}_B{b:02d}")
-        properties_to_check.append(f"InputStatus.{name}_B{b:02d}")
-        
-    legacy_b = b + 1
-    for i in range(1, 10):
-        properties_to_check.append(f"JoystickPlugin.{i}.Button{legacy_b}")
-        properties_to_check.append(f"InputStatus.JoystickPlugin.{i}.Button{legacy_b}")
+for joystick, button in joy_bindings:
+    # IL-2's zero-based joyN_bN names map to SimHub's one-based legacy
+    # joystick/button properties.  Do not probe every device: identical
+    # button numbers on unrelated controllers must not fire the guns.
+    properties_to_check.append(f"JoystickPlugin.{joystick + 1}.Button{button + 1}")
+    properties_to_check.append(f"InputStatus.JoystickPlugin.{joystick + 1}.Button{button + 1}")
 
 props_js = "[\n" + ",\n".join([f"    '{p}'" for p in properties_to_check]) + "\n]"
 
@@ -62,7 +47,9 @@ for (var i = 0; i < props.length; i++) {{
         root.btnStates[propName].time = now;
     }}
     
-    if (pressed && (now - root.btnStates[propName].time < 15000)) {{
+    // A held trigger remains firing.  The transition time is retained only
+    // for diagnostics and must not turn a continuous press off after 15 s.
+    if (pressed) {{
         isFiring = true;
     }}
 }}
@@ -92,8 +79,7 @@ return 0;
 """
 
 try:
-    with open(simhub_profile_path, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+    data = load_json(simhub_profile_path)
         
     active_id = data.get("activeProfileId")
     for profile in data.get("Profiles", []):
@@ -106,7 +92,6 @@ try:
                 gun_effect["RearLeftFormula"]["Expression"] = formula
                 gun_effect["RearRightFormula"]["Expression"] = formula
                 
-    with open(simhub_profile_path, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2)
+    write_json_safely(simhub_profile_path, data)
 except Exception as e:
-    pass
+    sys.exit(f"ERROR: Could not update SimHub profile: {e}")

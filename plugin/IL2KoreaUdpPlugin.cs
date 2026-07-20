@@ -98,10 +98,15 @@ namespace IL2KoreaUdpPlugin
         private volatile bool _isReceiving;
 
         private volatile float _prevAccX;
-        private DateTime _lastPacketTime = DateTime.MinValue;
+        private uint _prevTick;
+        private bool _hasPreviousPacket;
         private volatile float _jerkX;
-        private DateTime _gunFireEndTime = DateTime.MinValue;
+        private long _gunFireEndTicks;
         private volatile bool _gunFired_Inferred;
+
+        private volatile int _packetsPerSecond;
+        private int _packetsInWindow;
+        private long _packetWindowStartTicks;
 
         /// <summary>Timestamp of the last valid packet for timeout detection.</summary>
         private long _lastPacketTicks;
@@ -200,6 +205,9 @@ namespace IL2KoreaUdpPlugin
                 _spinX = 0; _spinY = 0; _spinZ = 0;
                 _accX = 0; _accY = 0;
                 _accZ = 9.81f; // Rest at 1G so gravity-subtracting formulas produce 0
+                _jerkX = 0;
+                _gunFired_Inferred = false;
+                _packetsPerSecond = 0;
             }
 
             // Push telemetry values to SimHub properties
@@ -221,6 +229,7 @@ namespace IL2KoreaUdpPlugin
             pluginManager.SetPropertyValue("IL2Korea.IsReceiving", this.GetType(), receiving);
             pluginManager.SetPropertyValue("IL2Korea.GunFired_Inferred", this.GetType(), _gunFired_Inferred);
             pluginManager.SetPropertyValue("IL2Korea.JerkX", this.GetType(), _jerkX);
+            pluginManager.SetPropertyValue("IL2Korea.PacketsPerSecond", this.GetType(), _packetsPerSecond);
         }
 
         // =====================================================================
@@ -376,7 +385,8 @@ namespace IL2KoreaUdpPlugin
 
             // Packet header
             _packetId = packetId;
-            _tick = BitConverter.ToUInt32(data, 4);
+            uint tick = BitConverter.ToUInt32(data, 4);
+            _tick = tick;
 
             // Orientation (Euler angles in radians)
             _yaw   = BitConverter.ToSingle(data, 8);
@@ -393,33 +403,54 @@ namespace IL2KoreaUdpPlugin
             _accY = BitConverter.ToSingle(data, 36);  // Sway  (left/right)
             _accZ = BitConverter.ToSingle(data, 40);  // Heave (up/down)
 
-            // Infer gunfire from massive negative spikes in AccX (Jerk)
-            DateTime now = DateTime.UtcNow;
-            if (_lastPacketTime != DateTime.MinValue)
+            // Infer gunfire from massive negative spikes in AccX (Jerk).
+            // Use the source tick rate rather than UDP arrival time so network jitter
+            // does not alter the calculated derivative.
+            long nowTicks = DateTime.UtcNow.Ticks;
+            if (_hasPreviousPacket)
             {
-                double dt = (now - _lastPacketTime).TotalSeconds;
-                if (dt > 0.001 && dt < 0.1) // Valid delta time (1ms to 100ms)
+                uint tickDelta = tick - _prevTick; // UInt32 subtraction handles tick wraparound.
+                if (tickDelta > 0 && tickDelta <= 5)
                 {
-                    _jerkX = (float)((newAccX - _prevAccX) / dt);
-                    // Extremely high threshold to avoid engine vibration noise
-                    if (_jerkX < -1000.0f) 
+                    const float physicsHz = 50.0f;
+                    _jerkX = (newAccX - _prevAccX) * physicsHz / tickDelta;
+                    if (_jerkX < -1000.0f)
                     {
                         _gunFired_Inferred = true;
-                        _gunFireEndTime = now.AddMilliseconds(100); 
-                    }
-                    else if (now > _gunFireEndTime)
-                    {
-                        _gunFired_Inferred = false;
+                        Interlocked.Exchange(ref _gunFireEndTicks, nowTicks + TimeSpan.TicksPerMillisecond * 100);
                     }
                 }
+                else
+                {
+                    // A discontinuity has no meaningful derivative and must not retain
+                    // the previous gunfire state.
+                    _jerkX = 0;
+                }
             }
+
+            if (nowTicks >= Interlocked.Read(ref _gunFireEndTicks))
+                _gunFired_Inferred = false;
+
             _prevAccX = newAccX;
-            _lastPacketTime = now;
+            _prevTick = tick;
+            _hasPreviousPacket = true;
             _accX = newAccX;
+
+            // Publish a one-second rolling receive rate for diagnostics.
+            if (_packetWindowStartTicks == 0)
+                _packetWindowStartTicks = nowTicks;
+            _packetsInWindow++;
+            long windowElapsed = nowTicks - _packetWindowStartTicks;
+            if (windowElapsed >= TimeSpan.TicksPerSecond)
+            {
+                _packetsPerSecond = (int)(_packetsInWindow * (double)TimeSpan.TicksPerSecond / windowElapsed);
+                _packetsInWindow = 0;
+                _packetWindowStartTicks = nowTicks;
+            }
 
             // Mark as actively receiving
             _isReceiving = true;
-            Interlocked.Exchange(ref _lastPacketTicks, DateTime.UtcNow.Ticks);
+            Interlocked.Exchange(ref _lastPacketTicks, nowTicks);
         }
     }
 }

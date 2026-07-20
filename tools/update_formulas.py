@@ -1,29 +1,27 @@
 import json
 import os
+from simhub_profile import load_json, write_json_safely
 
 profile_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeITBassShakersSettingsV2.json"
 
-with open(profile_path, 'r', encoding='utf-8') as f:
-    data = json.load(f)
+data = load_json(profile_path)
 
 active_id = data.get("activeProfileId")
 for profile in data.get("Profiles", []):
     if profile.get("ProfileId") == active_id:
         effects = profile.get("EffectsContainers", [])
         for effect in effects:
-            formula = effect.get("FrontLeftFormula", {}).get("Expression", "")
-            # Replace IL2Korea. with IL2KoreaPlugin.IL2Korea.
-            new_formula = formula.replace("'IL2Korea.", "'IL2KoreaPlugin.IL2Korea.")
-            
-            # Make sure we didn't double replace
-            new_formula = new_formula.replace("'IL2KoreaPlugin.IL2KoreaPlugin.", "'IL2KoreaPlugin.")
-            
-            effect["FrontLeftFormula"]["Expression"] = new_formula
-            effect["FrontRightFormula"]["Expression"] = new_formula
-            effect["RearLeftFormula"]["Expression"] = new_formula
-            effect["RearRightFormula"]["Expression"] = new_formula
+            # Preserve each corner's routing.  Copying the front-left formula
+            # into every corner turns directional effects into all-corner effects.
+            for corner in ("FrontLeftFormula", "FrontRightFormula", "RearLeftFormula", "RearRightFormula"):
+                formula_data = effect.get(corner)
+                if not formula_data:
+                    continue
+                formula = formula_data.get("Expression", "")
+                new_formula = formula.replace("'IL2Korea.", "'IL2KoreaPlugin.IL2Korea.")
+                new_formula = new_formula.replace("'IL2KoreaPlugin.IL2KoreaPlugin.", "'IL2KoreaPlugin.")
+                formula_data["Expression"] = new_formula
             effect["AlwaysExecute"] = True
 
-with open(profile_path, 'w', encoding='utf-8') as f:
-    json.dump(data, f, indent=2)
+write_json_safely(profile_path, data)
 print("Updated formulas in place!")

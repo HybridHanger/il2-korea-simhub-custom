@@ -1,9 +1,9 @@
 import json
+from simhub_profile import load_json, write_json_safely
 
 profile_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeITBassShakersSettingsV2.json"
 
-with open(profile_path, 'r', encoding='utf-8') as f:
-    data = json.load(f)
+data = load_json(profile_path)
 
 active_id = data.get("activeProfileId")
 for profile in data.get("Profiles", []):
@@ -14,7 +14,7 @@ for profile in data.get("Profiles", []):
             
             new_formula = (
                 "// REPLACE the property below with your actual joystick trigger property\r\n"
-                "var isFiring = ('JoystickPlugin.1.Button1');\r\n\r\n"
+                "var isFiring = $prop('JoystickPlugin.1.Button1');\r\n\r\n"
                 "if (isFiring) return 100;\r\n"
                 "return 0;"
             )
@@ -24,7 +24,6 @@ for profile in data.get("Profiles", []):
             gun_effect["RearLeftFormula"]["Expression"] = new_formula
             gun_effect["RearRightFormula"]["Expression"] = new_formula
 
-with open(profile_path, 'w', encoding='utf-8') as f:
-    json.dump(data, f, indent=2)
+write_json_safely(profile_path, data)
 
 print("Gun formula updated!")

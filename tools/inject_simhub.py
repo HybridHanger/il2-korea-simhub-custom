@@ -17,6 +17,7 @@ import json
 import uuid
 import os
 import sys
+from simhub_profile import load_json, write_json_safely
 
 
 def get_base_formula(effect_name):
@@ -226,8 +227,7 @@ if not os.path.exists(settings_path):
     print(f"ERROR: SimHub settings not found at: {settings_path}")
     sys.exit(1)
 
-with open(settings_path, 'r', encoding='utf-8') as f:
-    data = json.load(f)
+data = load_json(settings_path)
 
 # Find the active profile and overwrite its effects
 active_id = data.get("activeProfileId")
@@ -262,8 +262,7 @@ if not injected:
     print(f"ERROR: Could not find active profile with ID: {active_id}")
     sys.exit(1)
 
-with open(settings_path, 'w', encoding='utf-8') as f:
-    json.dump(data, f, indent=2)
+write_json_safely(settings_path, data)
 
 print("Successfully injected 4-corner effects into SimHub ShakeIt profile.")
 print("  - All formulas have IsReceiving guard")

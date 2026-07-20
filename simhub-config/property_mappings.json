@@ -5,7 +5,7 @@
   "gameExecutable": "il2.exe",
   "udpPort": 24321,
   "packetSizeBytes": 44,
-  "propertyNamespace": "IL2Korea",
+  "propertyNamespace": "IL2KoreaPlugin.IL2Korea",
   "alternateNamespace": "ExternalSim",
   "mappings": [
     {
