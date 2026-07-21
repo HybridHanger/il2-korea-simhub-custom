@@ -100,6 +100,14 @@ if (-not $SkipShakeItProfile) {
         Write-Host 'Installing the ShakeIt bass-shaker profile...'
         & $python.Source (Join-Path $repoRoot 'tools\inject_simhub.py')
         if ($LASTEXITCODE -ne 0) { throw 'ShakeIt profile installation failed.' }
+
+        if ($startupConfig) {
+            $gameDirectory = Split-Path -Parent (Split-Path -Parent $startupConfig)
+            $env:IL2_KOREA_INPUT_MAP = Join-Path $gameDirectory 'data\Input\current.map'
+            Write-Host 'Generating the trigger-gated gunfire effect...'
+            & $python.Source (Join-Path $repoRoot 'tools\Sync_IL2_Triggers.py')
+            if ($LASTEXITCODE -ne 0) { throw 'Gunfire trigger synchronization failed.' }
+        }
     }
     else {
         Write-Warning 'Python was not found, so the optional ShakeIt profile was skipped. Install Python and rerun with -SkipGameConfig to add it later.'

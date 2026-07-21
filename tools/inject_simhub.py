@@ -134,7 +134,7 @@ def get_base_formula(effect_name):
     return ""
 
 
-def make_custom_effect(name, formula, gain, freq_min, freq_max, corners):
+def make_custom_effect(name, description, formula, gain, freq_min, freq_max, corners):
     """
     Build a SimHub CustomEffectContainer dict with 4-corner routing.
 
@@ -154,6 +154,9 @@ def make_custom_effect(name, formula, gain, freq_min, freq_max, corners):
 
     return {
         "Name": name,
+        # SimHub persists Description for custom effect containers and shows it
+        # in the editor; Name/EffectName alone are discarded on save.
+        "Description": description,
         "ContainerType": "CustomEffectContainer",
         "IsEnabled": True,
         "Gain": float(gain),
@@ -193,27 +196,27 @@ def make_custom_effect(name, formula, gain, freq_min, freq_max, corners):
 # Effect definitions: (name, gain, freq_min, freq_max, corners)
 # =========================================================================
 effects_setup = [
-    ("Engine Vibration",          75, 30, 80,  "all"),
-    ("Structural Stress",         50, 10, 25,  "all"),
-    ("Forward Acceleration",      80, 15, 40,  "rear"),
-    ("Deceleration / Drag",       70, 15, 40,  "front"),
-    ("Left Lateral G",            65, 15, 35,  "left"),
-    ("Right Lateral G",           65, 15, 35,  "right"),
-    ("Vertical G-Load",           85, 20, 50,  "all"),
-    ("Stall Buffet",              90, 80, 200, "all"),
-    ("Turbulence",                60, 40, 120, "all"),
-    ("Gun Recoil (Simulated)",    40, 100, 250, "front"),
+    ("Engine Vibration",       "Engine vibration / vertical suspension",       75, 30, 80,  "all"),
+    ("Structural Stress",      "High G-force structural stress",                50, 10, 25,  "all"),
+    ("Forward Acceleration",   "Forward acceleration (rear transducers)",       80, 15, 40,  "rear"),
+    ("Deceleration / Drag",    "Aerodynamic drag and deceleration (front)",     70, 15, 40,  "front"),
+    ("Left Lateral G",         "Lateral G-force / slip to the left",             65, 15, 35,  "left"),
+    ("Right Lateral G",        "Lateral G-force / slip to the right",            65, 15, 35,  "right"),
+    ("Vertical G-Load",        "Vertical G-load",                                85, 20, 50,  "all"),
+    ("Stall Buffet",           "Stall buffet and hard-landing vibration",        90, 80, 200, "all"),
+    ("Turbulence",             "Turbulence and angular-motion vibration",        60, 40, 120, "all"),
+    ("Gun Recoil (Trigger Sync)", "Gunfire: trigger-gated recoil telemetry",       40, 100, 250, "front"),
 ]
 
 # =========================================================================
 # Build effect containers
 # =========================================================================
 effects_containers = []
-for name, gain, freq_min, freq_max, corners in effects_setup:
+for name, description, gain, freq_min, freq_max, corners in effects_setup:
     formula = get_base_formula(name)
     if formula:
         effects_containers.append(
-            make_custom_effect(name, formula, gain, freq_min, freq_max, corners)
+            make_custom_effect(name, description, formula, gain, freq_min, freq_max, corners)
         )
 
 print(f"Built {len(effects_containers)} effect containers.")
@@ -233,37 +236,50 @@ if not os.path.exists(settings_path):
 
 data = load_json(settings_path)
 
-# Find the active profile and overwrite its effects
-active_id = data.get("activeProfileId")
+# Prefer the dedicated profile on later installs instead of overwriting
+# whichever general SimHub profile happens to be active.
+target_profile = next(
+    (profile for profile in data.get("Profiles", []) if profile.get("Name") == "IL-2 Korea Custom"),
+    None,
+)
+if target_profile is None:
+    active_id = data.get("activeProfileId")
+    target_profile = next(
+        (profile for profile in data.get("Profiles", []) if profile.get("ProfileId") == active_id),
+        None,
+    )
 injected = False
 
-for profile in data.get("Profiles", []):
-    if profile.get("ProfileId") == active_id:
-        # Build a mapping of existing effect names to their ContainerIds
-        existing_ids = {}
-        for existing_effect in profile.get("EffectsContainers", []):
-            name = existing_effect.get("Name")
-            container_id = existing_effect.get("ContainerId")
-            if name and container_id:
-                existing_ids[name] = container_id
+if target_profile is not None:
+    profile = target_profile
+    # Build a mapping of existing effect names to their ContainerIds
+    existing_ids = {}
+    for existing_effect in profile.get("EffectsContainers", []):
+        name = existing_effect.get("Name")
+        container_id = existing_effect.get("ContainerId")
+        if name and container_id:
+            existing_ids[name] = container_id
 
-        # Update the generated effects with existing IDs if they match by name
-        for effect in effects_containers:
-            name = effect.get("Name")
-            if name in existing_ids:
-                effect["ContainerId"] = existing_ids[name]
+    # Update the generated effects with existing IDs if they match by name
+    for effect in effects_containers:
+        name = effect.get("Name")
+        if name in existing_ids:
+            effect["ContainerId"] = existing_ids[name]
 
-        profile["EffectsContainers"] = effects_containers
-        profile["Name"] = "IL-2 Korea Custom"
-        # Clear GameCode so it works regardless of detected game
-        # (our plugin runs independently of SimHub's game detection)
-        profile["GameCode"] = None
-        injected = True
-        print(f"Injected into active profile: {active_id}")
-        break
+    profile["EffectsContainers"] = effects_containers
+    profile["Name"] = "IL-2 Korea Custom"
+    # Clear GameCode so it works regardless of detected game
+    # (our plugin runs independently of SimHub's game detection)
+    profile["GameCode"] = None
+    injected = True
+    profile_id = profile.get("ProfileId")
+    data["activeProfileId"] = profile_id
+    data["LastUsedProfile"] = profile_id
+    data.setdefault("LastGameProfiles", {})["il2"] = profile_id
+    print(f"Injected into IL-2 Korea profile: {profile_id}")
 
 if not injected:
-    print(f"ERROR: Could not find active profile with ID: {active_id}")
+    print("ERROR: Could not find a SimHub profile to update.")
     sys.exit(1)
 
 write_json_safely(settings_path, data)

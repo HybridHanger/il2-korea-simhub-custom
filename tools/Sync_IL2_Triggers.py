@@ -1,9 +1,16 @@
+import json
+import os
 import re
 import sys
 from simhub_profile import load_json, write_json_safely
 
-il2_map_path = r"C:\Program Files\IL2Series\game\data\Input\current.map"
-simhub_profile_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeITBassShakersSettingsV2.json"
+il2_map_path = os.environ.get("IL2_KOREA_INPUT_MAP", r"C:\Program Files\IL2Series\game\data\Input\current.map")
+simhub_install_dir = os.environ.get("SIMHUB_INSTALL_DIR", r"C:\Program Files (x86)\SimHub")
+simhub_profile_path = os.environ.get(
+    "SIMHUB_SETTINGS_PATH",
+    os.path.join(simhub_install_dir, "PluginsData", "Common", "ShakeITBassShakersSettingsV2.json"),
+)
+simhub_joy_path = os.path.join(simhub_install_dir, "PluginsData", "Common", "JoystickPluginSettings.json")
 joy_bindings = set()
 try:
     with open(il2_map_path, 'r', encoding='utf-8', errors='ignore') as f:
@@ -18,11 +25,25 @@ except OSError as error:
 if not joy_bindings:
     sys.exit("ERROR: No IL-2 fire bindings were found; SimHub was not changed.")
 
+# IL-2 joyN identifiers do not map reliably to SimHub's device ordering. Keep
+# the named properties as well as the legacy numeric form so a trigger remains
+# detectable when Windows or SimHub reorders controllers.
+joy_names = []
+try:
+    joy_data = load_json(simhub_joy_path)
+    joy_names = sorted({
+        joystick["Name"]
+        for joystick in joy_data.get("JoystickSettings", [])
+        if joystick.get("Enabled") and joystick.get("Name")
+    })
+except (OSError, ValueError, json.JSONDecodeError) as error:
+    sys.exit(f"ERROR: Could not read SimHub joystick settings: {error}")
+
 properties_to_check = []
 for joystick, button in joy_bindings:
-    # IL-2's zero-based joyN_bN names map to SimHub's one-based legacy
-    # joystick/button properties.  Do not probe every device: identical
-    # button numbers on unrelated controllers must not fire the guns.
+    for name in joy_names:
+        properties_to_check.append(f"JoystickPlugin.{name}_B{button:02d}")
+        properties_to_check.append(f"InputStatus.JoystickPlugin.{name}_B{button:02d}")
     properties_to_check.append(f"JoystickPlugin.{joystick + 1}.Button{button + 1}")
     properties_to_check.append(f"InputStatus.JoystickPlugin.{joystick + 1}.Button{button + 1}")
 
