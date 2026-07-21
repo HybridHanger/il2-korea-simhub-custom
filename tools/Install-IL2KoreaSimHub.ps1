@@ -38,9 +38,11 @@ function Find-GameConfig {
     ) | Where-Object { $_ }
 
     foreach ($candidate in $candidates) {
-        $configPath = Join-Path $candidate 'data\startup.cfg'
-        if (Test-Path $configPath) {
-            return (Resolve-Path $configPath).Path
+        foreach ($relativeConfigPath in @('data\startup.cfg', 'game\data\startup.cfg')) {
+            $configPath = Join-Path $candidate $relativeConfigPath
+            if (Test-Path $configPath) {
+                return (Resolve-Path $configPath).Path
+            }
         }
     }
 
