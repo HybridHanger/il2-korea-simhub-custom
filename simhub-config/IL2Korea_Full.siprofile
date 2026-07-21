@@ -36,7 +36,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "ee6057d7-7794-4835-9bfb-ad0a5709274e",
+      "ContainerId": "6547097a-1f0d-42ea-9d4c-b1fb889511ba",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -89,7 +89,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "b37c9bf6-8b59-41e8-b3ff-da5518d8901d",
+      "ContainerId": "6ec182c3-11db-4bad-9dcb-0d9323505e0d",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -142,7 +142,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "48e97aa4-88cb-45d1-88dd-8b0cdc68e28a",
+      "ContainerId": "d75ae631-7373-444b-af92-514fc195f0bf",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -195,7 +195,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "712a241a-7dd8-4d99-8211-619ae09fb28e",
+      "ContainerId": "16f4a07a-097f-4330-819d-c6ac54033b5a",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -248,7 +248,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "cb7f419b-3afd-45c9-8664-ae729cb54c6c",
+      "ContainerId": "891c93e6-2d16-454d-a100-65aeebd4c261",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -301,7 +301,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "c1b0216b-e2a7-44b7-9db2-f5abb2534e7a",
+      "ContainerId": "b9084837-48bd-45f7-8dca-f5d46e753dab",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -354,7 +354,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "54f70bda-c9d3-4c45-b5c2-98d55711f850",
+      "ContainerId": "1a3a6fe1-964d-4ee8-9c51-0b025d58580f",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -382,7 +382,7 @@
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var dev = Math.abs(az - 9.81); if (dev < 3.0) return 0; return Math.min(((dev - 3.0) / 15.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } var az = $prop('IL2Korea.AccZ'); if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: az, envelope: 0 }; return 0; } var state = root.il2KoreaBuffet; var delta = Math.abs(az - state.previous); state.previous = az; var threshold = 0.4; var scale = 1.6; var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); state.envelope = Math.max(impulse, state.envelope * 0.70); return state.envelope * 100;"
       },
       "FrontRightFormula": {
         "Expression": ""
@@ -407,7 +407,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "4edceae8-57c5-4412-bf48-173ba14ac263",
+      "ContainerId": "e9a8bc20-0730-40f2-bbbd-b12dfd10ffd4",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -460,7 +460,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "772e4701-8cfe-4b31-b436-d37c55264cdd",
+      "ContainerId": "8c1734db-608a-40b6-b5cc-eb2f81a5f06c",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -513,7 +513,7 @@
         "Expression": ""
       },
       "AlwaysExecute": false,
-      "ContainerId": "bda0fdfb-4685-4d45-aa28-6172de4fa563",
+      "ContainerId": "348cbcca-7643-4911-bc09-0fc3131e32e9",
       "AggregationMode": "Mono",
       "Filter": {
         "GammaValue": 1.0,
@@ -540,7 +540,7 @@
   "UseProfileGain": false,
   "LastLoaded": "2024-01-01T00:00:00",
   "Name": "IL-2 Korea Full Custom",
-  "ProfileId": "d30d6488-e3de-4508-92be-5d69f1056d93",
+  "ProfileId": "df08bb76-cb45-4780-b848-920cba1444ca",
   "GameCode": null,
   "CarChoice": null
 }

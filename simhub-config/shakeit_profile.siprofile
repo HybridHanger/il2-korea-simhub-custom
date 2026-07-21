@@ -146,10 +146,10 @@
         {
           "effectName": "Stall Buffet",
           "enabled": true,
-          "description": "Rapid oscillation indicating aerodynamic stall onset. High-frequency shaking intensifies as angle of attack exceeds critical value.",
+          "description": "High-pass heave vibration. Sustained G-load is ignored; rapid heave changes produce a short buffet envelope.",
           "sourceProperty": "IL2Korea.AccZ",
           "useJavaScript": true,
-          "formula": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var dev = Math.abs(az - 9.81); if (dev < 3.0) return 0; return Math.min(((dev - 3.0) / 15.0) * 100, 100);",
+          "formula": "if (!$prop('IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } var az = $prop('IL2Korea.AccZ'); if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: az, envelope: 0 }; return 0; } var state = root.il2KoreaBuffet; var delta = Math.abs(az - state.previous); state.previous = az; var threshold = 0.4; var scale = 1.6; var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); state.envelope = Math.max(impulse, state.envelope * 0.70); return state.envelope * 100;",
           "gain": 90,
           "frequencyHz": {
             "min": 80,
@@ -157,7 +157,7 @@
             "description": "High-frequency buffet matching aerodynamic flutter"
           },
           "outputChannel": "all",
-          "notes": "High threshold (3.0 m/s²) ensures this only triggers during significant aerodynamic events. High frequency makes it distinctly different from engine vibration."
+          "notes": "High-pass processing rejects sustained maneuvering G-load. Increase the 0.4 m/s² threshold if ordinary turbulence remains too strong."
         },
         {
           "effectName": "Turbulence",

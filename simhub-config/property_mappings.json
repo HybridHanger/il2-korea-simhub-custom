@@ -132,16 +132,16 @@
       "name": "Stall Buffet",
       "id": "stall_buffet",
       "source": "IL2Korea.AccZ",
-      "sourceDescription": "Heave acceleration high-frequency component",
+      "sourceDescription": "Frame-to-frame heave acceleration change (high-pass component)",
       "target": "ShakeIt.StallBuffet",
       "effectGroup": "Turbulence",
-      "formula": "var accZ = $prop('IL2Korea.AccZ'); var baseG = 9.81; var deviation = Math.abs(accZ - baseG); var buffetThreshold = 3.0; var scaleFactor = 15.0; if (deviation < buffetThreshold) return 0; var intensity = ((deviation - buffetThreshold) / scaleFactor) * 100; return Math.min(Math.max(intensity, 0), 100);",
-      "scaleFactor": 15.0,
-      "deadzone": 3.0,
+      "formula": "if (!$prop('IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } var accZ = $prop('IL2Korea.AccZ'); if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: accZ, envelope: 0 }; return 0; } var state = root.il2KoreaBuffet; var delta = Math.abs(accZ - state.previous); state.previous = accZ; var threshold = 0.4; var scale = 1.6; var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); state.envelope = Math.max(impulse, state.envelope * 0.70); return state.envelope * 100;",
+      "scaleFactor": 1.6,
+      "deadzone": 0.4,
       "min": 0,
       "max": 100,
       "outputUnit": "percent",
-      "notes": "Detects large deviations from 1G as stall/turbulence buffet. High threshold (3.0 m/s²) ensures it only triggers during significant aerodynamic events. For bass shakers, route to a high-frequency channel (80-200 Hz)."
+      "notes": "High-pass detector: sustained G-load does not trigger it. It reacts to rapid heave changes above 0.4 m/s² per update and decays quickly between impulses. Tune threshold upward if normal turbulence remains too strong. For bass shakers, route to 80-200 Hz."
     },
     {
       "name": "Total G-Force Intensity",

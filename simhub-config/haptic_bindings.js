@@ -161,21 +161,25 @@ return Math.min(Math.max(normalized, 0), 100);
 // property for true frame-to-frame delta.
 // ============================================================================
 
-// Simple approach using the raw Acc_Z magnitude oscillation component
-if (!$prop('IL2Korea.IsReceiving')) return 0;
+if (!$prop('IL2Korea.IsReceiving')) {
+    root.il2KoreaBuffet = undefined;
+    return 0;
+}
 
 var accZ = $prop('IL2Korea.AccZ');
-var baseG = 9.81;                          // 1G baseline
+if (typeof root.il2KoreaBuffet === 'undefined') {
+    root.il2KoreaBuffet = { previous: accZ, envelope: 0 };
+    return 0;
+}
 
-// Buffet intensity = how far from expected G-load
-// During a stall, accZ fluctuates rapidly around low values
-var deviation = Math.abs(accZ - baseG);
-var buffetThreshold = 3.0;                 // m/s² - onset threshold
-var scaleFactor = 15.0;                    // m/s² for full intensity
-
-if (deviation < buffetThreshold) return 0;
-var intensity = ((deviation - buffetThreshold) / scaleFactor) * 100;
-return Math.min(Math.max(intensity, 0), 100);
+var state = root.il2KoreaBuffet;
+var delta = Math.abs(accZ - state.previous);
+state.previous = accZ;
+var threshold = 0.4;                       // m/s² per update
+var scale = 1.6;                           // m/s² for full intensity
+var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1);
+state.envelope = Math.max(impulse, state.envelope * 0.70);
+return state.envelope * 100;
 
 
 // ============================================================================

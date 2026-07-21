@@ -45,11 +45,16 @@ def get_base_formula(effect_name):
 
     if "Stall" in effect_name:
         return (
-            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
+            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } "
             "var az = $prop('IL2KoreaPlugin.IL2Korea.AccZ'); "
-            "var dev = Math.abs(az - 9.81); "
-            "if (dev < 3.0) return 0; "
-            "return Math.min(((dev - 3.0) / 15.0) * 100, 100);"
+            "if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: az, envelope: 0 }; return 0; } "
+            "var state = root.il2KoreaBuffet; "
+            "var delta = Math.abs(az - state.previous); state.previous = az; "
+            "var threshold = 0.4; "
+            "var scale = 1.6; "
+            "var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); "
+            "state.envelope = Math.max(impulse, state.envelope * 0.70); "
+            "return state.envelope * 100;"
         )
 
     if "Vertical" in effect_name:
@@ -203,7 +208,7 @@ effects_setup = [
     ("Left Lateral G",         "Lateral G-force / slip to the left",             65, 15, 35,  "left"),
     ("Right Lateral G",        "Lateral G-force / slip to the right",            65, 15, 35,  "right"),
     ("Vertical G-Load",        "Vertical G-load",                                85, 20, 50,  "all"),
-    ("Stall Buffet",           "Stall buffet and hard-landing vibration",        90, 80, 200, "all"),
+    ("Stall Buffet",           "High-pass stall buffet / hard-landing vibration", 90, 80, 200, "all"),
     ("Turbulence",             "Turbulence and angular-motion vibration",        60, 40, 120, "all"),
     ("Gun Recoil (Trigger Sync)", "Gunfire: trigger-gated recoil telemetry",       40, 100, 250, "front"),
 ]
