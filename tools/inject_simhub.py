@@ -221,7 +221,11 @@ print(f"Built {len(effects_containers)} effect containers.")
 # =========================================================================
 # Inject into SimHub settings
 # =========================================================================
-settings_path = r"C:\Program Files (x86)\SimHub\PluginsData\Common\ShakeITBassShakersSettingsV2.json"
+simhub_install_dir = os.environ.get("SIMHUB_INSTALL_DIR", r"C:\Program Files (x86)\SimHub")
+settings_path = os.environ.get(
+    "SIMHUB_SETTINGS_PATH",
+    os.path.join(simhub_install_dir, "PluginsData", "Common", "ShakeITBassShakersSettingsV2.json"),
+)
 
 if not os.path.exists(settings_path):
     print(f"ERROR: SimHub settings not found at: {settings_path}")
