@@ -34,6 +34,10 @@ If Python is unavailable, the installer completes the plugin and game setup but 
 
 Optional: run `python tools\Sync_IL2_Triggers.py` after installation to generate the gunfire trigger formula from IL-2's `current.map`.
 
+The installer also synchronizes Engine Vibration with the throttle axis found
+in `current.map`. If your physical axis runs backward in SimHub, close SimHub
+and rerun `python tools\Sync_IL2_Throttle.py --invert`.
+
 The supplied effects and values target tactile transducers. Do not treat the included motion-related mappings as safe motion-platform presets.
 
 ## Tactile and motion architecture
@@ -43,10 +47,12 @@ front-right, rear-left, and rear-right. Its effects use filtered vibration,
 motion-onset, shock, and recoil properties; they do not assume that `AccZ`
 contains a `+9.81 m/s²` gravity baseline.
 
-Because the decoded motion packet has no RPM field, the all-corner airframe
-effect includes a low receiving-only engine bed and layers measured vibration
-above it. This provides continuous feedback in smooth, straight flight while
-remaining off when telemetry stops.
+Because the decoded motion packet has no RPM field, the installer reads IL-2's
+all-engine throttle binding and synchronizes Engine Vibration to the matching
+SimHub controller axis. Acceleration-derived vibration remains a separate
+Airframe Buffet effect, so moving the flight stick cannot change the engine
+effect. If the throttle axis cannot be detected, Engine Vibration uses a modest
+receiving-only fallback instead.
 
 The plugin also retains the unmodified orientation, angular-rate, and
 acceleration fields for future motion-platform integrations. A motion platform

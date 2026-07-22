@@ -26,15 +26,10 @@ def get_base_formula(effect_name):
     through a smoothstep curve to 0-100 tactile intensity.
     """
 
-    if "Airframe Vibration" in effect_name:
+    if "Engine Vibration" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var floor = 18.0; "
-            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; "
-            "var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); "
-            "var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); "
-            "var vibration = u*u*(3-2*u)*100; "
-            "return Math.max(floor, vibration);"
+            "return 18.0;"
         )
 
     if "Airframe Buffet" in effect_name:
@@ -184,7 +179,7 @@ def make_custom_effect(name, description, formula, gain, freq_min, freq_max, cor
 # Effect definitions: (name, gain, freq_min, freq_max, corners)
 # =========================================================================
 effects_setup = [
-    ("Airframe Vibration",     "Persistent engine bed plus telemetry vibration", 55, 38, 80,  "all"),
+    ("Engine Vibration",       "Throttle-synchronized engine vibration",          55, 38, 80,  "all"),
     ("Heavy Airframe Shock",   "Impacts and abrupt whole-airframe acceleration", 50, 10, 25,  "all"),
     ("Forward Acceleration",   "Provisional +X onset cue (rear transducers)",      70, 15, 40,  "rear"),
     ("Deceleration / Drag",    "Provisional -X onset cue (front transducers)",     70, 15, 40,  "front"),
@@ -227,9 +222,29 @@ def inject_effects(data, effects_containers):
         for effect in target_profile.get("EffectsContainers", [])
         if effect.get("Name") and effect.get("ContainerId")
     }
+    existing_description_ids = {
+        effect.get("Description"): effect.get("ContainerId")
+        for effect in target_profile.get("EffectsContainers", [])
+        if effect.get("Description") and effect.get("ContainerId")
+    }
+    description_aliases = {
+        "Engine Vibration": (
+            "Inferred high-frequency airframe vibration",
+            "Persistent engine bed plus telemetry vibration",
+            "Throttle-synchronized engine vibration",
+        ),
+    }
     for effect in effects_containers:
         if effect.get("Name") in existing_ids:
             effect["ContainerId"] = existing_ids[effect["Name"]]
+            continue
+        descriptions = (effect.get("Description"),) + description_aliases.get(effect.get("Name"), ())
+        matching_id = next(
+            (existing_description_ids[item] for item in descriptions if item in existing_description_ids),
+            None,
+        )
+        if matching_id:
+            effect["ContainerId"] = matching_id
 
     target_profile["EffectsContainers"] = effects_containers
     target_profile["Name"] = "IL-2 Korea Custom"

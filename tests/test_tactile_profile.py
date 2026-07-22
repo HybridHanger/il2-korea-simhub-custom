@@ -30,7 +30,7 @@ class TactileProfileTests(unittest.TestCase):
 
     def test_four_corner_routing(self):
         expected = {
-            "Airframe Vibration": "FL FR RL RR",
+            "Engine Vibration": "FL FR RL RR",
             "Heavy Airframe Shock": "FL FR RL RR",
             "Forward Acceleration": "RL RR",
             "Deceleration / Drag": "FL FR",
@@ -53,12 +53,12 @@ class TactileProfileTests(unittest.TestCase):
                     actual.append(short)
             self.assertEqual(routed, " ".join(actual), name)
 
-    def test_airframe_vibration_keeps_a_receiving_only_engine_floor(self):
-        expression = self.by_name["Airframe Vibration"]["FrontLeftFormula"]["Expression"]
-        self.assertIn("var floor = 18.0", expression)
-        self.assertIn("return Math.max(floor, vibration)", expression)
-        self.assertIn("GunFired_Inferred')) return floor", expression)
-        self.assertEqual(38, self.by_name["Airframe Vibration"]["Output"]["Frequency"])
+    def test_engine_vibration_fallback_is_not_motion_driven(self):
+        expression = self.by_name["Engine Vibration"]["FrontLeftFormula"]["Expression"]
+        self.assertIn("return 18.0", expression)
+        self.assertNotIn("AccVibrationRms", expression)
+        self.assertNotIn("DynamicAcc", expression)
+        self.assertEqual(38, self.by_name["Engine Vibration"]["Output"]["Frequency"])
 
     def test_reinstall_preserves_matching_container_ids(self):
         data = {
@@ -68,7 +68,7 @@ class TactileProfileTests(unittest.TestCase):
                     "ProfileId": "profile-1",
                     "Name": "IL-2 Korea Custom",
                     "EffectsContainers": [
-                        {"Name": "Airframe Vibration", "ContainerId": "stable-id"}
+                        {"Name": "Engine Vibration", "ContainerId": "stable-id"}
                     ],
                 }
             ],
@@ -78,6 +78,27 @@ class TactileProfileTests(unittest.TestCase):
         self.assertEqual("profile-1", profile_id)
         self.assertEqual("stable-id", effects[0]["ContainerId"])
         self.assertEqual("profile-1", data["LastGameProfiles"]["il2"])
+
+    def test_reinstall_migrates_simhub_profile_that_discarded_effect_names(self):
+        data = {
+            "activeProfileId": "profile-1",
+            "Profiles": [
+                {
+                    "ProfileId": "profile-1",
+                    "Name": "IL-2 Korea Custom",
+                    "EffectsContainers": [
+                        {
+                            "Name": None,
+                            "Description": "Persistent engine bed plus telemetry vibration",
+                            "ContainerId": "legacy-engine-id",
+                        }
+                    ],
+                }
+            ],
+        }
+        effects = copy.deepcopy(self.effects)
+        inject_simhub.inject_effects(data, effects)
+        self.assertEqual("legacy-engine-id", effects[0]["ContainerId"])
 
     def test_standalone_profile_ids_are_deterministic(self):
         first = generate_siprofile.build_standalone_profile()

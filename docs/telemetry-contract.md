@@ -32,11 +32,12 @@ The plugin therefore exposes two groups of properties:
 RMS values use a 5 Hz high-pass residual and a 150 ms, time-based RMS envelope.
 They are intended as tactile features, not motion-platform commands.
 
-The 44-byte packet does not provide engine RPM or throttle, so the tactile
-profile cannot derive a truthful steady engine amplitude from this stream.
-`Airframe Vibration` therefore uses a modest constant floor only while valid
-telemetry is being received, with `AccVibrationRms` layered above it. This keeps
-straight-and-level flight alive without pretending the floor is RPM-derived.
+The 44-byte packet does not provide engine RPM or throttle, so engine amplitude
+must not be inferred from acceleration. The installer maps IL-2's configured
+all-engine throttle axis to SimHub's controller property and uses only that axis
+for `Engine Vibration`. `AccVibrationRms` feeds the separate `Airframe Buffet`
+effect. If no throttle axis is available, Engine Vibration uses a modest
+receiving-only constant rather than reacting to flight-control motion.
 
 ## Calibration capture matrix
 
