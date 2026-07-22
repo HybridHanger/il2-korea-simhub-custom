@@ -53,6 +53,13 @@ class TactileProfileTests(unittest.TestCase):
                     actual.append(short)
             self.assertEqual(routed, " ".join(actual), name)
 
+    def test_airframe_vibration_keeps_a_receiving_only_engine_floor(self):
+        expression = self.by_name["Airframe Vibration"]["FrontLeftFormula"]["Expression"]
+        self.assertIn("var floor = 18.0", expression)
+        self.assertIn("return Math.max(floor, vibration)", expression)
+        self.assertIn("GunFired_Inferred')) return floor", expression)
+        self.assertEqual(38, self.by_name["Airframe Vibration"]["Output"]["Frequency"])
+
     def test_reinstall_preserves_matching_container_ids(self):
         data = {
             "activeProfileId": "profile-1",

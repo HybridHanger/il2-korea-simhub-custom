@@ -32,6 +32,12 @@ The plugin therefore exposes two groups of properties:
 RMS values use a 5 Hz high-pass residual and a 150 ms, time-based RMS envelope.
 They are intended as tactile features, not motion-platform commands.
 
+The 44-byte packet does not provide engine RPM or throttle, so the tactile
+profile cannot derive a truthful steady engine amplitude from this stream.
+`Airframe Vibration` therefore uses a modest constant floor only while valid
+telemetry is being received, with `AccVibrationRms` layered above it. This keeps
+straight-and-level flight alive without pretending the floor is RPM-derived.
+
 ## Calibration capture matrix
 
 Record each state separately at `decimation = 1` and include a short verbal or

@@ -5,29 +5,29 @@
   "EffectsContainers": [
     {
       "Name": "Airframe Vibration",
-      "Description": "Inferred high-frequency airframe vibration",
+      "Description": "Persistent engine bed plus telemetry vibration",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 55.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);"
       },
       "FrontRightFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);"
       },
       "RearLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);"
       },
       "RearRightFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -59,7 +59,7 @@
         "UseWhiteNoise": false,
         "FrequencyBasedOnPreFilter": false,
         "UsePrehemptiveMode": false,
-        "Frequency": 30,
+        "Frequency": 38,
         "OutputType": "ToneOutput"
       }
     },

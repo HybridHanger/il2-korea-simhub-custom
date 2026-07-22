@@ -41,8 +41,8 @@
   "tactileEffects": [
     {
       "name": "Airframe Vibration",
-      "description": "Inferred high-frequency airframe vibration",
-      "formula": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
+      "description": "Persistent engine bed plus telemetry vibration",
+      "formula": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);"
     },
     {
       "name": "Heavy Airframe Shock",

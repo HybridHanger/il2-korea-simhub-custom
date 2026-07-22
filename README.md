@@ -43,6 +43,11 @@ front-right, rear-left, and rear-right. Its effects use filtered vibration,
 motion-onset, shock, and recoil properties; they do not assume that `AccZ`
 contains a `+9.81 m/s²` gravity baseline.
 
+Because the decoded motion packet has no RPM field, the all-corner airframe
+effect includes a low receiving-only engine bed and layers measured vibration
+above it. This provides continuous feedback in smooth, straight flight while
+remaining off when telemetry stops.
+
 The plugin also retains the unmodified orientation, angular-rate, and
 acceleration fields for future motion-platform integrations. A motion platform
 must consume those properties through a controller appropriate to that rig,

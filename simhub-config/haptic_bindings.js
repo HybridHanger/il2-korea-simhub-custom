@@ -2,9 +2,9 @@
 // Each block is a standalone SimHub JavaScript formula.
 // These are tactile intensities for four transducers, not motion commands.
 
-// Airframe Vibration — Inferred high-frequency airframe vibration
-// Routing: FL, FR, RL, RR; tone: 30 Hz
-if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;
+// Airframe Vibration — Persistent engine bed plus telemetry vibration
+// Routing: FL, FR, RL, RR; tone: 38 Hz
+if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var floor = 18.0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); var vibration = u*u*(3-2*u)*100; return Math.max(floor, vibration);
 
 // Heavy Airframe Shock — Impacts and abrupt whole-airframe acceleration
 // Routing: FL, FR, RL, RR; tone: 10 Hz

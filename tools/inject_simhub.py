@@ -29,10 +29,12 @@ def get_base_formula(effect_name):
     if "Airframe Vibration" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; "
+            "var floor = 18.0; "
+            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return floor; "
             "var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); "
             "var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); "
-            "return u*u*(3-2*u)*100;"
+            "var vibration = u*u*(3-2*u)*100; "
+            "return Math.max(floor, vibration);"
         )
 
     if "Airframe Buffet" in effect_name:
@@ -182,7 +184,7 @@ def make_custom_effect(name, description, formula, gain, freq_min, freq_max, cor
 # Effect definitions: (name, gain, freq_min, freq_max, corners)
 # =========================================================================
 effects_setup = [
-    ("Airframe Vibration",     "Inferred high-frequency airframe vibration",     55, 30, 80,  "all"),
+    ("Airframe Vibration",     "Persistent engine bed plus telemetry vibration", 55, 38, 80,  "all"),
     ("Heavy Airframe Shock",   "Impacts and abrupt whole-airframe acceleration", 50, 10, 25,  "all"),
     ("Forward Acceleration",   "Provisional +X onset cue (rear transducers)",      70, 15, 40,  "rear"),
     ("Deceleration / Drag",    "Provisional -X onset cue (front transducers)",     70, 15, 40,  "front"),
