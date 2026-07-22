@@ -4,23 +4,30 @@
   "UnmuteEffectsAfterSimhubRestart": true,
   "EffectsContainers": [
     {
-      "Name": "Engine Vibration",
+      "Name": "Airframe Vibration",
+      "Description": "Inferred high-frequency airframe vibration",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
-      "Gain": 75.0,
+      "Gain": 55.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var raw = $prop('IL2Korea.AccZ'); var dynamic = Math.abs(raw - 9.81); var deadzone = 0.5; var scale = 10.0; if (dynamic < deadzone) return 0; return Math.min(((dynamic - deadzone) / scale) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -35,9 +42,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "6547097a-1f0d-42ea-9d4c-b1fb889511ba",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "759e6798-68dd-5521-b643-174079edfc7b",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -57,23 +64,30 @@
       }
     },
     {
-      "Name": "Structural Stress",
+      "Name": "Heavy Airframe Shock",
+      "Description": "Impacts and abrupt whole-airframe acceleration",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 50.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); var ay = $prop('IL2Korea.AccY'); var az = $prop('IL2Korea.AccZ'); var total = Math.sqrt(ax*ax + ay*ay + az*az) / 9.81; var threshold = 2.5; if (total < threshold) return 0; return Math.min(((total - threshold) / 4.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var jx = $prop('IL2KoreaPlugin.IL2Korea.JerkX'); var jy = $prop('IL2KoreaPlugin.IL2Korea.JerkY'); var jz = $prop('IL2KoreaPlugin.IL2Korea.JerkZ'); var value = Math.sqrt(jx*jx + jy*jy + jz*jz); var u = Math.min(Math.max((value - 8.0) / 112.0, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var jx = $prop('IL2KoreaPlugin.IL2Korea.JerkX'); var jy = $prop('IL2KoreaPlugin.IL2Korea.JerkY'); var jz = $prop('IL2KoreaPlugin.IL2Korea.JerkZ'); var value = Math.sqrt(jx*jx + jy*jy + jz*jz); var u = Math.min(Math.max((value - 8.0) / 112.0, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var jx = $prop('IL2KoreaPlugin.IL2Korea.JerkX'); var jy = $prop('IL2KoreaPlugin.IL2Korea.JerkY'); var jz = $prop('IL2KoreaPlugin.IL2Korea.JerkZ'); var value = Math.sqrt(jx*jx + jy*jy + jz*jz); var u = Math.min(Math.max((value - 8.0) / 112.0, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var jx = $prop('IL2KoreaPlugin.IL2Korea.JerkX'); var jy = $prop('IL2KoreaPlugin.IL2Korea.JerkY'); var jz = $prop('IL2KoreaPlugin.IL2Korea.JerkZ'); var value = Math.sqrt(jx*jx + jy*jy + jz*jz); var u = Math.min(Math.max((value - 8.0) / 112.0, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -88,9 +102,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "6ec182c3-11db-4bad-9dcb-0d9323505e0d",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "e82897ae-e6cb-510c-977e-50ab827b8cd4",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -111,22 +125,25 @@
     },
     {
       "Name": "Forward Acceleration",
+      "Description": "Provisional +X onset cue (rear transducers)",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
-      "Gain": 80.0,
+      "Gain": 70.0,
       "FrontLeftFormula": {
-        "JSExt": 0,
-        "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge <= 0) return 0; return Math.min((surge / 5.0) * 100, 100);"
+        "Expression": ""
       },
       "FrontRightFormula": {
         "Expression": ""
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -141,9 +158,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "d75ae631-7373-444b-af92-514fc195f0bf",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "912f8fa2-8c24-5f7f-b8bc-fd60522a673a",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -164,16 +181,19 @@
     },
     {
       "Name": "Deceleration / Drag",
+      "Description": "Provisional -X onset cue (front transducers)",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 70.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var surge = $prop('IL2Korea.AccX'); if (surge >= 0) return 0; return Math.min((Math.abs(surge) / 5.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
         "Expression": ""
@@ -194,9 +214,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "16f4a07a-097f-4330-819d-c6ac54033b5a",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "0bae8531-5ddf-5884-adb4-c25d3b25a3a7",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -216,20 +236,23 @@
       }
     },
     {
-      "Name": "Left Lateral G",
+      "Name": "Left Lateral Pressure",
+      "Description": "Provisional +Y cue on the left transducers",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 65.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway >= -0.3) return 0; return Math.min(((Math.abs(sway) - 0.3) / 8.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
         "Expression": ""
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
         "Expression": ""
@@ -247,9 +270,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "891c93e6-2d16-454d-a100-65aeebd4c261",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "ba9a7520-b731-59fb-9929-ac696230e565",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -269,23 +292,26 @@
       }
     },
     {
-      "Name": "Right Lateral G",
+      "Name": "Right Lateral Pressure",
+      "Description": "Provisional -Y cue on the right transducers",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 65.0,
       "FrontLeftFormula": {
-        "JSExt": 0,
-        "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sway = $prop('IL2Korea.AccY'); if (sway <= 0.3) return 0; return Math.min(((sway - 0.3) / 8.0) * 100, 100);"
+        "Expression": ""
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
         "Expression": ""
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -300,9 +326,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "b9084837-48bd-45f7-8dca-f5d46e753dab",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "3687ef2c-d011-5fcc-8462-2479c439f5a8",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -322,23 +348,30 @@
       }
     },
     {
-      "Name": "Vertical G-Load",
+      "Name": "Vertical Motion Onset",
+      "Description": "Rapid vertical-load changes",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
-      "Gain": 85.0,
+      "Gain": 75.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var az = $prop('IL2Korea.AccZ'); var gLoad = az / 9.81; var deviation = Math.abs(gLoad - 1.0); if (deviation < 0.3) return 0; return Math.min(((deviation - 0.3) / 4.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = Math.abs($prop('IL2KoreaPlugin.IL2Korea.DynamicAccZ')); var u = Math.min(Math.max((value - 0.05) / 1.15, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = Math.abs($prop('IL2KoreaPlugin.IL2Korea.DynamicAccZ')); var u = Math.min(Math.max((value - 0.05) / 1.15, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = Math.abs($prop('IL2KoreaPlugin.IL2Korea.DynamicAccZ')); var u = Math.min(Math.max((value - 0.05) / 1.15, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; var value = Math.abs($prop('IL2KoreaPlugin.IL2Korea.DynamicAccZ')); var u = Math.min(Math.max((value - 0.05) / 1.15, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -353,9 +386,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "1a3a6fe1-964d-4ee8-9c51-0b025d58580f",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "c842d046-685e-5289-9f5d-0d0470b9c3d4",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -375,23 +408,30 @@
       }
     },
     {
-      "Name": "Stall Buffet",
+      "Name": "Airframe Buffet",
+      "Description": "Strong high-frequency acceleration buffet",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
-      "Gain": 90.0,
+      "Gain": 75.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } var az = $prop('IL2Korea.AccZ'); if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: az, envelope: 0 }; return 0; } var state = root.il2KoreaBuffet; var delta = Math.abs(az - state.previous); state.previous = az; var threshold = 0.4; var scale = 1.6; var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); state.envelope = Math.max(impulse, state.envelope * 0.70); return state.envelope * 100;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.15) / 0.85, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.15) / 0.85, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.15) / 0.85, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); var u = Math.min(Math.max((value - 0.15) / 0.85, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -406,9 +446,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "e9a8bc20-0730-40f2-bbbd-b12dfd10ffd4",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "e1f7b264-408c-566b-84d9-fd81de01deb6",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -429,22 +469,29 @@
     },
     {
       "Name": "Turbulence",
+      "Description": "High-frequency angular disturbance",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
-      "Gain": 60.0,
+      "Gain": 55.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var sx = $prop('IL2Korea.SpinX'); var sy = $prop('IL2Korea.SpinY'); var sz = $prop('IL2Korea.SpinZ'); var totalSpin = Math.sqrt(sx*sx + sy*sy + sz*sz); var threshold = 0.1; if (totalSpin < threshold) return 0; return Math.min(((totalSpin - threshold) / 2.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearLeftFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;"
       },
       "RearRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
@@ -459,9 +506,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "8c1734db-608a-40b6-b5cc-eb2f81a5f06c",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "f14cf806-95ca-583f-85ae-a76adeb3c01c",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -481,17 +528,20 @@
       }
     },
     {
-      "Name": "Gun Recoil (Simulated)",
+      "Name": "Gun Recoil (Trigger Sync)",
+      "Description": "Gunfire: trigger-gated recoil telemetry",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 40.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2Korea.IsReceiving')) return 0; var ax = $prop('IL2Korea.AccX'); if (ax >= -1.0) return 0; var spike = Math.abs(ax) - 1.0; return Math.min((spike / 3.0) * 100, 100);"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
       },
       "FrontRightFormula": {
-        "Expression": ""
+        "JSExt": 0,
+        "Interpreter": 1,
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
       },
       "RearLeftFormula": {
         "Expression": ""
@@ -512,9 +562,9 @@
       "RearRightFrequencyFormula": {
         "Expression": ""
       },
-      "AlwaysExecute": false,
-      "ContainerId": "348cbcca-7643-4911-bc09-0fc3131e32e9",
-      "AggregationMode": "Mono",
+      "AlwaysExecute": true,
+      "ContainerId": "61784491-3d68-5df0-8d00-700fd93dff08",
+      "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
         "InputGain": 100.0,
@@ -538,9 +588,9 @@
   "OutputMode": 1,
   "GlobalGain": 50.0,
   "UseProfileGain": false,
-  "LastLoaded": "2024-01-01T00:00:00",
-  "Name": "IL-2 Korea Full Custom",
-  "ProfileId": "df08bb76-cb45-4780-b848-920cba1444ca",
+  "LastLoaded": "2026-07-21T00:00:00",
+  "Name": "IL-2 Korea Four-Transducer Tactile",
+  "ProfileId": "7042016f-bb19-5f31-a836-3ccf69e804c0",
   "GameCode": null,
   "CarChoice": null
 }

@@ -2,15 +2,13 @@
 IL-2: Korea SimHub ShakeIt Bass Shaker Injector
 ================================================
 
-Injects haptic effect configurations directly into SimHub's
-ShakeITBassShakersSettingsV2.json file. Overwrites the active profile's
-effects with correctly configured IL-2 Korea formulas.
+Injects four-corner tactile effects directly into SimHub's
+ShakeITBassShakersSettingsV2.json file.
 
 IMPORTANT: Run this with SimHub CLOSED.
 
-All AccZ formulas assume IL-2 Korea includes gravity in the heave axis
-(AccZ ≈ 9.81 m/s² in level 1G flight). Dynamic forces are isolated by
-subtracting 9.81 from the raw value.
+These formulas intentionally make no gravity-baseline assumption. Raw motion
+telemetry remains available for a separate platform-specific motion controller.
 """
 
 import json
@@ -24,61 +22,46 @@ def get_base_formula(effect_name):
     """
     Return the JavaScript formula for a given effect name.
 
-    All formulas:
-    - Guard on IsReceiving to prevent phantom output with AlwaysExecute
-    - Subtract 9.81 from AccZ to isolate dynamic vertical force
-    - Output 0-100 (percentage intensity)
+    Each formula guards on IsReceiving and maps a source-tick filtered feature
+    through a smoothstep curve to 0-100 tactile intensity.
     """
 
-    # --- AccZ (Heave) effects: subtract 9.81 gravity baseline ---
-
-    if "Engine" in effect_name:
+    if "Airframe Vibration" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var raw = $prop('IL2KoreaPlugin.IL2Korea.AccZ'); "
-            "var dynamic = Math.abs(raw - 9.81); "
-            "var deadzone = 0.5; "
-            "var scale = 10.0; "
-            "if (dynamic < deadzone) return 0; "
-            "return Math.min(((dynamic - deadzone) / scale) * 100, 100);"
+            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; "
+            "var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); "
+            "var u = Math.min(Math.max((value - 0.005) / 0.145, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
-    if "Stall" in effect_name:
+    if "Airframe Buffet" in effect_name:
         return (
-            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) { root.il2KoreaBuffet = undefined; return 0; } "
-            "var az = $prop('IL2KoreaPlugin.IL2Korea.AccZ'); "
-            "if (typeof root.il2KoreaBuffet === 'undefined') { root.il2KoreaBuffet = { previous: az, envelope: 0 }; return 0; } "
-            "var state = root.il2KoreaBuffet; "
-            "var delta = Math.abs(az - state.previous); state.previous = az; "
-            "var threshold = 0.4; "
-            "var scale = 1.6; "
-            "var impulse = Math.min(Math.max((delta - threshold) / scale, 0), 1); "
-            "state.envelope = Math.max(impulse, state.envelope * 0.70); "
-            "return state.envelope * 100;"
+            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
+            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; "
+            "var value = $prop('IL2KoreaPlugin.IL2Korea.AccVibrationRms'); "
+            "var u = Math.min(Math.max((value - 0.15) / 0.85, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     if "Vertical" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var az = $prop('IL2KoreaPlugin.IL2Korea.AccZ'); "
-            "var gLoad = az / 9.81; "
-            "var deviation = Math.abs(gLoad - 1.0); "
-            "if (deviation < 0.3) return 0; "
-            "return Math.min(((deviation - 0.3) / 4.0) * 100, 100);"
+            "var value = Math.abs($prop('IL2KoreaPlugin.IL2Korea.DynamicAccZ')); "
+            "var u = Math.min(Math.max((value - 0.05) / 1.15, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
-    # --- Structural Stress: uses G-units from all axes ---
-
-    if "Structural" in effect_name:
+    if "Heavy Airframe Shock" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var ax = $prop('IL2KoreaPlugin.IL2Korea.AccX'); "
-            "var ay = $prop('IL2KoreaPlugin.IL2Korea.AccY'); "
-            "var az = $prop('IL2KoreaPlugin.IL2Korea.AccZ'); "
-            "var totalG = Math.sqrt(ax*ax + ay*ay + az*az) / 9.81; "
-            "var threshold = 2.5; "
-            "if (totalG < threshold) return 0; "
-            "return Math.min(((totalG - threshold) / 4.0) * 100, 100);"
+            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; "
+            "var jx = $prop('IL2KoreaPlugin.IL2Korea.JerkX'); "
+            "var jy = $prop('IL2KoreaPlugin.IL2Korea.JerkY'); "
+            "var jz = $prop('IL2KoreaPlugin.IL2Korea.JerkZ'); "
+            "var value = Math.sqrt(jx*jx + jy*jy + jz*jz); "
+            "var u = Math.min(Math.max((value - 8.0) / 112.0, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     # --- AccX (Surge) effects ---
@@ -86,17 +69,17 @@ def get_base_formula(effect_name):
     if "Forward" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var surge = $prop('IL2KoreaPlugin.IL2Korea.AccX'); "
-            "if (surge <= 0) return 0; "
-            "return Math.min((surge / 5.0) * 100, 100);"
+            "var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); "
+            "var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     if "Deceleration" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var surge = $prop('IL2KoreaPlugin.IL2Korea.AccX'); "
-            "if (surge >= 0) return 0; "
-            "return Math.min((Math.abs(surge) / 5.0) * 100, 100);"
+            "var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccX'); "
+            "var u = Math.min(Math.max((value - 0.05) / 1.45, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     # --- AccY (Sway) effects ---
@@ -104,17 +87,17 @@ def get_base_formula(effect_name):
     if "Left Lateral" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var sway = $prop('IL2KoreaPlugin.IL2Korea.AccY'); "
-            "if (sway >= -0.3) return 0; "
-            "return Math.min(((Math.abs(sway) - 0.3) / 8.0) * 100, 100);"
+            "var value = $prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); "
+            "var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     if "Right Lateral" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var sway = $prop('IL2KoreaPlugin.IL2Korea.AccY'); "
-            "if (sway <= 0.3) return 0; "
-            "return Math.min(((sway - 0.3) / 8.0) * 100, 100);"
+            "var value = -$prop('IL2KoreaPlugin.IL2Korea.DynamicAccY'); "
+            "var u = Math.min(Math.max((value - 0.03) / 0.77, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     # --- Angular velocity effects ---
@@ -122,17 +105,15 @@ def get_base_formula(effect_name):
     if "Turbulence" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "var sx = $prop('IL2KoreaPlugin.IL2Korea.SpinX'); "
-            "var sy = $prop('IL2KoreaPlugin.IL2Korea.SpinY'); "
-            "var sz = $prop('IL2KoreaPlugin.IL2Korea.SpinZ'); "
-            "var totalSpin = Math.sqrt(sx*sx + sy*sy + sz*sz); "
-            "var threshold = 0.1; "
-            "if (totalSpin < threshold) return 0; "
-            "return Math.min(((totalSpin - threshold) / 2.0) * 100, 100);"
+            "if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; "
+            "var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); "
+            "var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); "
+            "return u*u*(3-2*u)*100;"
         )
 
     if "Gun" in effect_name:
         return (
+            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
             "return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
         )
 
@@ -201,97 +182,90 @@ def make_custom_effect(name, description, formula, gain, freq_min, freq_max, cor
 # Effect definitions: (name, gain, freq_min, freq_max, corners)
 # =========================================================================
 effects_setup = [
-    ("Engine Vibration",       "Engine vibration / vertical suspension",       75, 30, 80,  "all"),
-    ("Structural Stress",      "High G-force structural stress",                50, 10, 25,  "all"),
-    ("Forward Acceleration",   "Forward acceleration (rear transducers)",       80, 15, 40,  "rear"),
-    ("Deceleration / Drag",    "Aerodynamic drag and deceleration (front)",     70, 15, 40,  "front"),
-    ("Left Lateral G",         "Lateral G-force / slip to the left",             65, 15, 35,  "left"),
-    ("Right Lateral G",        "Lateral G-force / slip to the right",            65, 15, 35,  "right"),
-    ("Vertical G-Load",        "Vertical G-load",                                85, 20, 50,  "all"),
-    ("Stall Buffet",           "High-pass stall buffet / hard-landing vibration", 90, 80, 200, "all"),
-    ("Turbulence",             "Turbulence and angular-motion vibration",        60, 40, 120, "all"),
+    ("Airframe Vibration",     "Inferred high-frequency airframe vibration",     55, 30, 80,  "all"),
+    ("Heavy Airframe Shock",   "Impacts and abrupt whole-airframe acceleration", 50, 10, 25,  "all"),
+    ("Forward Acceleration",   "Provisional +X onset cue (rear transducers)",      70, 15, 40,  "rear"),
+    ("Deceleration / Drag",    "Provisional -X onset cue (front transducers)",     70, 15, 40,  "front"),
+    ("Left Lateral Pressure",  "Provisional +Y cue on the left transducers",       65, 15, 35,  "left"),
+    ("Right Lateral Pressure", "Provisional -Y cue on the right transducers",      65, 15, 35,  "right"),
+    ("Vertical Motion Onset",  "Rapid vertical-load changes",                     75, 20, 50,  "all"),
+    ("Airframe Buffet",        "Strong high-frequency acceleration buffet",       75, 80, 200, "all"),
+    ("Turbulence",             "High-frequency angular disturbance",              55, 40, 120, "all"),
     ("Gun Recoil (Trigger Sync)", "Gunfire: trigger-gated recoil telemetry",       40, 100, 250, "front"),
 ]
 
-# =========================================================================
-# Build effect containers
-# =========================================================================
-effects_containers = []
-for name, description, gain, freq_min, freq_max, corners in effects_setup:
-    formula = get_base_formula(name)
-    if formula:
-        effects_containers.append(
-            make_custom_effect(name, description, formula, gain, freq_min, freq_max, corners)
-        )
+def build_effects_containers():
+    containers = []
+    for name, description, gain, freq_min, freq_max, corners in effects_setup:
+        formula = get_base_formula(name)
+        if formula:
+            containers.append(
+                make_custom_effect(name, description, formula, gain, freq_min, freq_max, corners)
+            )
+    return containers
 
-print(f"Built {len(effects_containers)} effect containers.")
 
-# =========================================================================
-# Inject into SimHub settings
-# =========================================================================
-simhub_install_dir = os.environ.get("SIMHUB_INSTALL_DIR", r"C:\Program Files (x86)\SimHub")
-settings_path = os.environ.get(
-    "SIMHUB_SETTINGS_PATH",
-    os.path.join(simhub_install_dir, "PluginsData", "Common", "ShakeITBassShakersSettingsV2.json"),
-)
-
-if not os.path.exists(settings_path):
-    print(f"ERROR: SimHub settings not found at: {settings_path}")
-    sys.exit(1)
-
-data = load_json(settings_path)
-
-# Prefer the dedicated profile on later installs instead of overwriting
-# whichever general SimHub profile happens to be active.
-target_profile = next(
-    (profile for profile in data.get("Profiles", []) if profile.get("Name") == "IL-2 Korea Custom"),
-    None,
-)
-if target_profile is None:
-    active_id = data.get("activeProfileId")
+def inject_effects(data, effects_containers):
+    """Update the dedicated profile, or the active profile on first install."""
     target_profile = next(
-        (profile for profile in data.get("Profiles", []) if profile.get("ProfileId") == active_id),
+        (profile for profile in data.get("Profiles", []) if profile.get("Name") == "IL-2 Korea Custom"),
         None,
     )
-injected = False
+    if target_profile is None:
+        active_id = data.get("activeProfileId")
+        target_profile = next(
+            (profile for profile in data.get("Profiles", []) if profile.get("ProfileId") == active_id),
+            None,
+        )
+    if target_profile is None:
+        raise ValueError("Could not find a SimHub profile to update.")
 
-if target_profile is not None:
-    profile = target_profile
-    # Build a mapping of existing effect names to their ContainerIds
-    existing_ids = {}
-    for existing_effect in profile.get("EffectsContainers", []):
-        name = existing_effect.get("Name")
-        container_id = existing_effect.get("ContainerId")
-        if name and container_id:
-            existing_ids[name] = container_id
-
-    # Update the generated effects with existing IDs if they match by name
+    existing_ids = {
+        effect.get("Name"): effect.get("ContainerId")
+        for effect in target_profile.get("EffectsContainers", [])
+        if effect.get("Name") and effect.get("ContainerId")
+    }
     for effect in effects_containers:
-        name = effect.get("Name")
-        if name in existing_ids:
-            effect["ContainerId"] = existing_ids[name]
+        if effect.get("Name") in existing_ids:
+            effect["ContainerId"] = existing_ids[effect["Name"]]
 
-    profile["EffectsContainers"] = effects_containers
-    profile["Name"] = "IL-2 Korea Custom"
-    # Clear GameCode so it works regardless of detected game
-    # (our plugin runs independently of SimHub's game detection)
-    profile["GameCode"] = None
-    injected = True
-    profile_id = profile.get("ProfileId")
+    target_profile["EffectsContainers"] = effects_containers
+    target_profile["Name"] = "IL-2 Korea Custom"
+    target_profile["GameCode"] = None
+    profile_id = target_profile.get("ProfileId")
     data["activeProfileId"] = profile_id
     data["LastUsedProfile"] = profile_id
     data.setdefault("LastGameProfiles", {})["il2"] = profile_id
+    return profile_id
+
+
+def main():
+    effects_containers = build_effects_containers()
+    print(f"Built {len(effects_containers)} effect containers.")
+
+    simhub_install_dir = os.environ.get("SIMHUB_INSTALL_DIR", r"C:\Program Files (x86)\SimHub")
+    settings_path = os.environ.get(
+        "SIMHUB_SETTINGS_PATH",
+        os.path.join(simhub_install_dir, "PluginsData", "Common", "ShakeITBassShakersSettingsV2.json"),
+    )
+    if not os.path.exists(settings_path):
+        sys.exit(f"ERROR: SimHub settings not found at: {settings_path}")
+
+    data = load_json(settings_path)
+    try:
+        profile_id = inject_effects(data, effects_containers)
+    except ValueError as error:
+        sys.exit(f"ERROR: {error}")
     print(f"Injected into IL-2 Korea profile: {profile_id}")
+    write_json_safely(settings_path, data)
 
-if not injected:
-    print("ERROR: Could not find a SimHub profile to update.")
-    sys.exit(1)
+    print("Successfully injected 4-corner effects into SimHub ShakeIt profile.")
+    print("  - All formulas have IsReceiving guard")
+    print("  - No gravity-baseline assumption in tactile formulas")
+    print("  - AlwaysExecute: true on all effects")
+    print("  - Raw telemetry remains available for separate motion cueing")
 
-write_json_safely(settings_path, data)
 
-print("Successfully injected 4-corner effects into SimHub ShakeIt profile.")
-print("  - All formulas have IsReceiving guard")
-print("  - AccZ formulas subtract 9.81 gravity baseline")
-print("  - AlwaysExecute: true on all effects")
-print("  - Structural Stress threshold: 2.5G")
+if __name__ == "__main__":
+    main()
 

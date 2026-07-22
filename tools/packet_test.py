@@ -33,9 +33,9 @@ Packet Format (44 bytes, Little-Endian):
      20      4    float   Spin_X     Roll rate (rad/s)
      24      4    float   Spin_Y     Pitch rate (rad/s)
      28      4    float   Spin_Z     Yaw rate (rad/s)
-     32      4    float   Acc_X      Surge acceleration (m/s²)
-     36      4    float   Acc_Y      Sway acceleration (m/s²)
-     40      4    float   Acc_Z      Heave acceleration (m/s²)
+     32      4    float   Acc_X      Reported surge component
+     36      4    float   Acc_Y      Reported sway component
+     40      4    float   Acc_Z      Reported heave component
 """
 
 import argparse
@@ -78,7 +78,7 @@ FIELD_UNITS = [
     "hex", "ticks",
     "rad", "rad", "rad",
     "rad/s", "rad/s", "rad/s",
-    "m/s²", "m/s²", "m/s²",
+    "game units", "game units", "game units",
 ]
 
 # =============================================================================
@@ -105,14 +105,16 @@ def build_test_packet(tick: int, time_seconds: float) -> bytes:
     roll  = math.sin(time_seconds * 0.3) * 0.35               # ±20° gentle banking
 
     # Angular velocities (derivatives of orientation)
-    spin_x = math.cos(time_seconds * 0.3) * 0.3 * 0.105       # Roll rate
-    spin_y = math.cos(time_seconds * 0.5) * 0.5 * 0.075       # Pitch rate
+    spin_x = math.cos(time_seconds * 0.3) * 0.35 * 0.3         # Roll rate
+    spin_y = math.cos(time_seconds * 0.5) * 0.15 * 0.5         # Pitch rate
     spin_z = 0.1                                                # Constant yaw rate
 
     # Accelerations (body-frame)
-    acc_x = math.sin(time_seconds * 0.7) * 2.0                # ±2 m/s² surge
-    acc_y = math.sin(time_seconds * 0.3) * 1.5                # ±1.5 m/s² sway
-    acc_z = 9.81 + math.sin(time_seconds * 1.0) * 3.0         # 1G ± 0.3G heave
+    acc_x = math.sin(time_seconds * 0.7) * 2.0                # nominal surge component
+    acc_y = math.sin(time_seconds * 0.3) * 1.5                # nominal sway component
+    # Do not impose a gravity baseline: the game's acceleration-field contract
+    # is still being calibrated and recorded captures do not sit near +9.81.
+    acc_z = math.sin(time_seconds * 1.0) * 3.0                 # nominal heave component
 
     return struct.pack(
         PACKET_FORMAT,

@@ -155,43 +155,40 @@
       </Field>
 
       <!-- =================================================================
-           LINEAR ACCELERATION (Bytes 32-43)
-           All values in meters per second squared (m/s²).
-           These are body-frame accelerations (aircraft-relative).
+           REPORTED ACCELERATION COMPONENTS (Bytes 32-43)
+           These are aircraft-relative values. Physical units, gravity
+           inclusion, and final sign conventions require calibration against
+           known flight states before motion-platform use.
            ================================================================= -->
 
-      <!-- Acc_X: Surge acceleration (forward/backward along fuselage)
-           Positive = forward acceleration, Negative = deceleration
-           Primary use: Acceleration/braking haptic feedback -->
+      <!-- Acc_X: Reported surge component (forward/backward axis).
+           Polarity remains provisional pending controlled captures. -->
       <Field>
         <Name>Acc_X</Name>
         <Type>Single</Type>
         <Offset>32</Offset>
         <Size>4</Size>
-        <Description>Surge acceleration in m/s² - forward/backward along fuselage axis</Description>
+        <Description>Reported surge component - forward/backward along fuselage axis</Description>
       </Field>
 
-      <!-- Acc_Y: Sway acceleration (left/right lateral)
-           Positive = rightward, Negative = leftward
-           Primary use: Lateral G-force haptic feedback -->
+      <!-- Acc_Y: Reported sway component (left/right axis).
+           Polarity remains provisional pending controlled captures. -->
       <Field>
         <Name>Acc_Y</Name>
         <Type>Single</Type>
         <Offset>36</Offset>
         <Size>4</Size>
-        <Description>Sway acceleration in m/s² - lateral (left/right) acceleration</Description>
+        <Description>Reported sway component - lateral (left/right)</Description>
       </Field>
 
-      <!-- Acc_Z: Heave acceleration (up/down vertical)
-           Positive = upward (pilot pushed into seat), Negative = downward
-           Primary use: Vertical G-load, engine vibration, turbulence effects
-           At 1G level flight, this value ≈ 9.81 m/s² -->
+      <!-- Acc_Z: Reported heave component (up/down axis).
+           Polarity and gravity convention remain provisional. -->
       <Field>
         <Name>Acc_Z</Name>
         <Type>Single</Type>
         <Offset>40</Offset>
         <Size>4</Size>
-        <Description>Heave acceleration in m/s² - vertical (up/down) acceleration</Description>
+        <Description>Reported heave component - vertical (up/down)</Description>
       </Field>
 
     </Fields>

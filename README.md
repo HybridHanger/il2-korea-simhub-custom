@@ -36,10 +36,30 @@ Optional: run `python tools\Sync_IL2_Triggers.py` after installation to generate
 
 The supplied effects and values target tactile transducers. Do not treat the included motion-related mappings as safe motion-platform presets.
 
+## Tactile and motion architecture
+
+The installed profile targets four tactile transducers: front-left,
+front-right, rear-left, and rear-right. Its effects use filtered vibration,
+motion-onset, shock, and recoil properties; they do not assume that `AccZ`
+contains a `+9.81 m/s²` gravity baseline.
+
+The plugin also retains the unmodified orientation, angular-rate, and
+acceleration fields for future motion-platform integrations. A motion platform
+must consume those properties through a controller appropriate to that rig,
+including washout, tilt coordination, actuator limits, neutral return, and
+emergency-stop handling. ShakeIt intensity formulas are not motion commands.
+
+The current axis signs and tactile thresholds are provisional. For a new
+aircraft, close SimHub, record each condition with
+`python tools\log_telemetry.py captures\idle.csv --duration 30`, then inspect it
+with `python tools\analyze_csv.py captures\idle.csv`. The full capture matrix
+and confirmed packet semantics are documented in
+[`docs/telemetry-contract.md`](docs/telemetry-contract.md).
+
 ## Components
 
 ### 1. IL-2 Korea UDP Plugin (`plugin/`)
-A custom C# SimHub plugin that listens on UDP port `24321` to read the raw `[motiondevice]` telemetry stream from IL-2 Korea. It calculates physics derivatives (like Jerk) and exposes them to SimHub's NCalc/Javascript engine as `IL2KoreaPlugin.IL2Korea.AccX` and `IL2KoreaPlugin.IL2Korea.JerkX`.
+A custom C# SimHub plugin that listens on UDP port `24321` to read the raw `[motiondevice]` telemetry stream from IL-2 Korea. It distinguishes exact 44-byte motion packets from other datagrams on the shared port, rejects non-finite samples, and calculates source-tick derivatives and filtered signals. Properties include `JerkX/Y/Z`, `AngularAccelX/Y/Z`, `DynamicAccX/Y/Z`, `DynamicSpinX/Y/Z`, `AccVibrationRms`, and `AngularVibrationRms` under the `IL2KoreaPlugin.IL2Korea` namespace.
 
 ### 2. SimHub Profile Injector (`tools/inject_simhub.py`)
 A python script that safely modifies the active SimHub `ShakeITBassShakersSettingsV2.json` to inject advanced formulas for Custom Effects.

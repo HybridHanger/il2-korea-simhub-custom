@@ -68,50 +68,67 @@ for (var i = 0; i < props.length; i++) {{
         root.btnStates[propName].time = now;
     }}
     
-    // A held trigger remains firing.  The transition time is retained only
-    // for diagnostics and must not turn a continuous press off after 15 s.
     if (pressed) {{
         isFiring = true;
     }}
 }}
 
-if (!isFiring) return 0;
-
-var ax = $prop('IL2KoreaPlugin.IL2Korea.AccX');
-if (ax == null) return 100;
-
-if (typeof root.prevAx === 'undefined') root.prevAx = ax;
-var delta = Math.abs(ax - root.prevAx);
-root.prevAx = ax;
-
-if (typeof root.vibrationEnv === 'undefined') root.vibrationEnv = 0;
-
-// When the gun fires, AccX spikes wildly with deltas > 2.0 every few frames.
-// When out of ammo, delta drops to 0.0001.
-// We use a decaying envelope so the effect doesn't stutter on the 0 delta frames between shots.
-if (delta > 1.0) {{
-    root.vibrationEnv = 1.0;
-}} else {{
-    root.vibrationEnv = Math.max(0, root.vibrationEnv - 0.05); // Decays over 300ms
+if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) {{
+    root.gunEnvelope = 0;
+    root.gunLastTime = now;
+    return 0;
 }}
 
-if (root.vibrationEnv > 0) return 100;
-return 0;
+if (typeof root.gunEnvelope === 'undefined') root.gunEnvelope = 0;
+if (typeof root.gunLastTime === 'undefined') root.gunLastTime = now;
+var elapsedMs = Math.min(Math.max(now - root.gunLastTime, 0), 250);
+root.gunLastTime = now;
+root.gunEnvelope *= Math.exp(-elapsedMs / 60.0);
+
+// Only accept a new physical recoil edge once per source tick. This avoids
+// turning a burst into a continuous tone when SimHub evaluates at ~60 Hz.
+var sourceTick = $prop('IL2KoreaPlugin.IL2Korea.Tick');
+if (isFiring && sourceTick != root.gunLastTick) {{
+    root.gunLastTick = sourceTick;
+    var jerkX = $prop('IL2KoreaPlugin.IL2Korea.JerkX');
+    if (jerkX != null && jerkX < -50.0) root.gunEnvelope = 1.0;
+}}
+
+if (!isFiring) return 0;
+return root.gunEnvelope * 100;
 """
 
 try:
     data = load_json(simhub_profile_path)
         
     active_id = data.get("activeProfileId")
+    updated = False
     for profile in data.get("Profiles", []):
-        if profile.get("ProfileId") == active_id:
-            effects = profile.get("EffectsContainers", [])
-            if len(effects) >= 10:
-                gun_effect = effects[9]
-                gun_effect["FrontLeftFormula"]["Expression"] = formula
-                gun_effect["FrontRightFormula"]["Expression"] = formula
-                gun_effect["RearLeftFormula"]["Expression"] = formula
-                gun_effect["RearRightFormula"]["Expression"] = formula
+        if profile.get("ProfileId") != active_id:
+            continue
+
+        gun_effect = next(
+            (
+                effect
+                for effect in profile.get("EffectsContainers", [])
+                if effect.get("Name", "").startswith("Gun Recoil")
+            ),
+            None,
+        )
+        if gun_effect is None:
+            break
+
+        # Preserve the injector's front-only routing. Empty rear formulas must
+        # remain empty instead of turning gunfire into a whole-rig vibration.
+        for corner in ("FrontLeftFormula", "FrontRightFormula", "RearLeftFormula", "RearRightFormula"):
+            formula_data = gun_effect.get(corner, {})
+            if formula_data.get("Expression"):
+                formula_data["Expression"] = formula
+        updated = True
+        break
+
+    if not updated:
+        sys.exit("ERROR: Gun Recoil effect was not found in the active profile; SimHub was not changed.")
                 
     write_json_safely(simhub_profile_path, data)
 except Exception as e:
