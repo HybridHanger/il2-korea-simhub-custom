@@ -73,6 +73,11 @@ def write_property_reference(effects):
         "rawProperties": [
             "Yaw", "Pitch", "Roll", "SpinX", "SpinY", "SpinZ", "AccX", "AccY", "AccZ"
         ],
+        "engineTelemetryProperties": [
+            "IsTelemetryReceiving", "TelemetryTick", "EngineCount",
+            "EngineRpmAverage", "EngineRpmMax", "EngineShakeFrequency",
+            "EngineShakeAmplitude",
+        ],
         "derivedProperties": [
             "JerkX", "JerkY", "JerkZ",
             "AngularAccelX", "AngularAccelY", "AngularAccelZ",
@@ -82,7 +87,7 @@ def write_property_reference(effects):
         ],
         "diagnosticProperties": [
             "PacketsPerSecond", "DroppedSourceFrames", "IgnoredDatagrams",
-            "InvalidMotionPackets", "LastDatagramSize",
+            "InvalidMotionPackets", "InvalidTelemetryPackets", "LastDatagramSize",
         ],
         "tactileEffects": [
             {

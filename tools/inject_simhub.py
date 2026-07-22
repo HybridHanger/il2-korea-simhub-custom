@@ -29,7 +29,11 @@ def get_base_formula(effect_name):
     if "Engine Vibration" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "return 18.0;"
+            "if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; "
+            "var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); "
+            "var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); "
+            "if (rpm <= 0 || amplitude <= 0) return 0; "
+            "return Math.min(Math.max(amplitude * 100, 0), 100);"
         )
 
     if "Airframe Buffet" in effect_name:
@@ -179,7 +183,7 @@ def make_custom_effect(name, description, formula, gain, freq_min, freq_max, cor
 # Effect definitions: (name, gain, freq_min, freq_max, corners)
 # =========================================================================
 effects_setup = [
-    ("Engine Vibration",       "Throttle-synchronized engine vibration",          55, 38, 80,  "all"),
+    ("Engine Vibration",       "Game-reported engine shake amplitude",            55, 38, 80,  "all"),
     ("Heavy Airframe Shock",   "Impacts and abrupt whole-airframe acceleration", 50, 10, 25,  "all"),
     ("Forward Acceleration",   "Provisional +X onset cue (rear transducers)",      70, 15, 40,  "rear"),
     ("Deceleration / Drag",    "Provisional -X onset cue (front transducers)",     70, 15, 40,  "front"),
@@ -232,6 +236,7 @@ def inject_effects(data, effects_containers):
             "Inferred high-frequency airframe vibration",
             "Persistent engine bed plus telemetry vibration",
             "Throttle-synchronized engine vibration",
+            "Game-reported engine shake amplitude",
         ),
     }
     for effect in effects_containers:

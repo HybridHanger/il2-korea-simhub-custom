@@ -9,10 +9,31 @@ angular-rate, and three acceleration fields. Other datagrams are counted in
 `DroppedSourceFrames` counts gaps within the accepted derivative window, while
 `SampleIntervalMs` shows the source-tick interval used for each derivative.
 
-The separately configured `telemetrydevice` stream shares the UDP port but is
-not decoded yet. Its extended fields are a future source for RPM, airspeed,
-angle of attack, and weapon state after its framing has been captured and
-validated.
+## Confirmed telemetry packet framing
+
+The separately configured `telemetrydevice` stream shares the UDP port and is
+decoded according to IL-2's `Il2_TeleOutput` revision 1.2 specification. Its
+packet ID is `0x54000101`; a declared packet size and indicator/event counts
+bound every variable-length section. Malformed sizes, counts, unknown
+truncation, and non-finite engine values are rejected and counted in
+`InvalidTelemetryPackets`.
+
+The plugin currently publishes these documented engine indicators:
+
+- `EngineRpmAverage` and `EngineRpmMax` from indicator 0 (`ENG_RPM`).
+- `EngineShakeFrequency` from indicator 2 (`ENG_SHAKE_FRQ`).
+- `EngineShakeAmplitude` from indicator 3 (`ENG_SHAKE_AMP`, documented range
+  0–1).
+- `EngineCount`, `TelemetryTick`, and `IsTelemetryReceiving` for state and
+  diagnostics.
+
+Multiple-engine amplitudes are combined by root-sum-square and clamped to the
+documented 0–1 range, while frequency takes the highest active value. A running
+engine therefore keeps its full contribution when another engine has stopped.
+Missing indicators clear immediately, and the entire telemetry state clears
+after a two-second stream timeout, so stale values cannot leave a transducer
+running. The documented `GUN_FIRE` event also supplies the existing short
+gunfire gate.
 
 ## Acceleration semantics are not yet confirmed
 
@@ -32,12 +53,13 @@ The plugin therefore exposes two groups of properties:
 RMS values use a 5 Hz high-pass residual and a 150 ms, time-based RMS envelope.
 They are intended as tactile features, not motion-platform commands.
 
-The 44-byte packet does not provide engine RPM or throttle, so engine amplitude
-must not be inferred from acceleration. The installer maps IL-2's configured
-all-engine throttle axis to SimHub's controller property and uses only that axis
-for `Engine Vibration`. `AccVibrationRms` feeds the separate `Airframe Buffet`
-effect. If no throttle axis is available, Engine Vibration uses a modest
-receiving-only constant rather than reacting to flight-control motion.
+The 44-byte motion packet does not provide engine state, so engine amplitude is
+not inferred from acceleration. `Engine Vibration` instead uses the documented
+telemetry packet's engine shake amplitude, guarded by live telemetry and
+non-zero engine RPM. This allows shutdown, fuel starvation, and engine failure
+to reduce or stop the effect even if the throttle is open. `AccVibrationRms`
+feeds the separate `Airframe Buffet` effect, so control-induced motion cannot
+modulate the engine effect.
 
 ## Calibration capture matrix
 

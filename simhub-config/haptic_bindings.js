@@ -2,9 +2,9 @@
 // Each block is a standalone SimHub JavaScript formula.
 // These are tactile intensities for four transducers, not motion commands.
 
-// Engine Vibration — Throttle-synchronized engine vibration
+// Engine Vibration — Game-reported engine shake amplitude
 // Routing: FL, FR, RL, RR; tone: 38 Hz
-if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return 18.0;
+if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);
 
 // Heavy Airframe Shock — Impacts and abrupt whole-airframe acceleration
 // Routing: FL, FR, RL, RR; tone: 10 Hz

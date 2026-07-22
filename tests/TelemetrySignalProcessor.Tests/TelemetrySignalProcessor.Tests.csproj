@@ -10,5 +10,6 @@
 
   <ItemGroup>
     <Compile Include="..\..\plugin\TelemetrySignalProcessor.cs" Link="TelemetrySignalProcessor.cs" />
+    <Compile Include="..\..\plugin\TelemetryPacketParser.cs" Link="TelemetryPacketParser.cs" />
   </ItemGroup>
 </Project>

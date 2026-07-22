@@ -4,9 +4,9 @@
 //
 // PURPOSE:
 // Standalone SimHub plugin that listens for raw binary UDP telemetry from
-// IL-2: Korea on port 24321, parses the 44-byte motion/telemetry packets,
-// validates the packet header, and exposes all fields as SimHub properties
-// under the "IL2Korea." namespace.
+// IL-2: Korea on port 24321, parses the fixed-size motion packets and the
+// documented variable-size telemetry packets, and exposes their fields as
+// SimHub properties under the "IL2Korea." namespace.
 //
 // This plugin bypasses the legacy "IL-2 Sturmovik" game plugin which has a
 // known 60-second parser buffer delay caused by Great Battles profile
@@ -45,7 +45,7 @@ namespace IL2KoreaUdpPlugin
 {
     /// <summary>
     /// SimHub plugin that reads IL-2: Korea telemetry via a custom UDP listener.
-    /// Parses raw binary motion device packets and exposes them as SimHub properties.
+    /// Parses motiondevice and telemetrydevice packets and exposes them as SimHub properties.
     /// </summary>
     [PluginDescription("Custom UDP telemetry reader for IL-2: Korea. Bypasses the legacy IL-2 Sturmovik plugin to eliminate the 60-second parser buffer delay.")]
     [PluginAuthor("IL2-SimHub-Hack")]
@@ -118,6 +118,13 @@ namespace IL2KoreaUdpPlugin
         private volatile float _accVibrationRms;
         private volatile float _angularVibrationRms;
         private volatile float _sampleIntervalMs;
+        private volatile uint _telemetryTick;
+        private volatile int _engineCount;
+        private volatile float _engineRpmAverage;
+        private volatile float _engineRpmMax;
+        private volatile float _engineShakeFrequency;
+        private volatile float _engineShakeAmplitude;
+        private volatile bool _isTelemetryReceiving;
         private long _gunFireEndTicks;
         private volatile bool _gunFired_Inferred;
         private readonly TelemetrySignalProcessor _signalProcessor = new TelemetrySignalProcessor();
@@ -130,9 +137,11 @@ namespace IL2KoreaUdpPlugin
         private volatile int _invalidMotionPackets;
         private volatile int _lastDatagramSize;
         private volatile int _droppedSourceFrames;
+        private volatile int _invalidTelemetryPackets;
 
         /// <summary>Timestamp of the last valid packet for timeout detection.</summary>
         private long _lastPacketTicks;
+        private long _lastTelemetryPacketTicks;
 
         // =====================================================================
         // UDP Listener Infrastructure
@@ -200,11 +209,19 @@ namespace IL2KoreaUdpPlugin
             pluginManager.AddProperty("IL2Korea.AccVibrationRms", this.GetType(), 0.0f);
             pluginManager.AddProperty("IL2Korea.AngularVibrationRms", this.GetType(), 0.0f);
             pluginManager.AddProperty("IL2Korea.SampleIntervalMs", this.GetType(), 0.0f);
+            pluginManager.AddProperty("IL2Korea.TelemetryTick", this.GetType(), 0u);
+            pluginManager.AddProperty("IL2Korea.IsTelemetryReceiving", this.GetType(), false);
+            pluginManager.AddProperty("IL2Korea.EngineCount", this.GetType(), 0);
+            pluginManager.AddProperty("IL2Korea.EngineRpmAverage", this.GetType(), 0.0f);
+            pluginManager.AddProperty("IL2Korea.EngineRpmMax", this.GetType(), 0.0f);
+            pluginManager.AddProperty("IL2Korea.EngineShakeFrequency", this.GetType(), 0.0f);
+            pluginManager.AddProperty("IL2Korea.EngineShakeAmplitude", this.GetType(), 0.0f);
             pluginManager.AddProperty("IL2Korea.PacketsPerSecond", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.IgnoredDatagrams", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.InvalidMotionPackets", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.LastDatagramSize", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.DroppedSourceFrames", this.GetType(), 0);
+            pluginManager.AddProperty("IL2Korea.InvalidTelemetryPackets", this.GetType(), 0);
 
             // Start the background UDP listener
             StartListener();
@@ -241,6 +258,10 @@ namespace IL2KoreaUdpPlugin
             bool wasReceiving = _isReceiving;
             bool receiving = wasReceiving && (now - lastPacket) < TimeSpan.TicksPerSecond * 2;
             _isReceiving = receiving;
+            long lastTelemetryPacket = Interlocked.Read(ref _lastTelemetryPacketTicks);
+            bool telemetryReceiving = _isTelemetryReceiving
+                && (now - lastTelemetryPacket) < TimeSpan.TicksPerSecond * 2;
+            _isTelemetryReceiving = telemetryReceiving;
 
             if (!receiving)
             {
@@ -263,6 +284,16 @@ namespace IL2KoreaUdpPlugin
                         _signalProcessor.Reset();
                     }
                 }
+            }
+
+            if (!telemetryReceiving)
+            {
+                _telemetryTick = 0;
+                _engineCount = 0;
+                _engineRpmAverage = 0;
+                _engineRpmMax = 0;
+                _engineShakeFrequency = 0;
+                _engineShakeAmplitude = 0;
             }
 
             // Push telemetry values to SimHub properties
@@ -298,11 +329,19 @@ namespace IL2KoreaUdpPlugin
             pluginManager.SetPropertyValue("IL2Korea.AccVibrationRms", this.GetType(), _accVibrationRms);
             pluginManager.SetPropertyValue("IL2Korea.AngularVibrationRms", this.GetType(), _angularVibrationRms);
             pluginManager.SetPropertyValue("IL2Korea.SampleIntervalMs", this.GetType(), _sampleIntervalMs);
+            pluginManager.SetPropertyValue("IL2Korea.TelemetryTick", this.GetType(), _telemetryTick);
+            pluginManager.SetPropertyValue("IL2Korea.IsTelemetryReceiving", this.GetType(), telemetryReceiving);
+            pluginManager.SetPropertyValue("IL2Korea.EngineCount", this.GetType(), _engineCount);
+            pluginManager.SetPropertyValue("IL2Korea.EngineRpmAverage", this.GetType(), _engineRpmAverage);
+            pluginManager.SetPropertyValue("IL2Korea.EngineRpmMax", this.GetType(), _engineRpmMax);
+            pluginManager.SetPropertyValue("IL2Korea.EngineShakeFrequency", this.GetType(), _engineShakeFrequency);
+            pluginManager.SetPropertyValue("IL2Korea.EngineShakeAmplitude", this.GetType(), _engineShakeAmplitude);
             pluginManager.SetPropertyValue("IL2Korea.PacketsPerSecond", this.GetType(), _packetsPerSecond);
             pluginManager.SetPropertyValue("IL2Korea.IgnoredDatagrams", this.GetType(), _ignoredDatagrams);
             pluginManager.SetPropertyValue("IL2Korea.InvalidMotionPackets", this.GetType(), _invalidMotionPackets);
             pluginManager.SetPropertyValue("IL2Korea.LastDatagramSize", this.GetType(), _lastDatagramSize);
             pluginManager.SetPropertyValue("IL2Korea.DroppedSourceFrames", this.GetType(), _droppedSourceFrames);
+            pluginManager.SetPropertyValue("IL2Korea.InvalidTelemetryPackets", this.GetType(), _invalidTelemetryPackets);
         }
 
         // =====================================================================
@@ -396,17 +435,28 @@ namespace IL2KoreaUdpPlugin
                     }
 
                     _lastDatagramSize = data.Length;
-                    if (data.Length != MOTION_PACKET_SIZE)
+                    if (data.Length < sizeof(uint))
                     {
-                        // The telemetrydevice stream shares this UDP port but
-                        // has a different layout. Never interpret its prefix as
-                        // a 44-byte motion packet.
                         _ignoredDatagrams++;
                         continue;
                     }
 
-                    // Parse and validate the packet
-                    ParsePacket(data);
+                    uint packetId = BitConverter.ToUInt32(data, 0);
+                    if (packetId == EXPECTED_PACKET_ID)
+                    {
+                        if (data.Length == MOTION_PACKET_SIZE)
+                            ParsePacket(data);
+                        else
+                            _invalidMotionPackets++;
+                    }
+                    else if (packetId == TelemetryPacketParser.PacketId)
+                    {
+                        ParseTelemetryPacket(data);
+                    }
+                    else
+                    {
+                        _ignoredDatagrams++;
+                    }
                 }
                 catch (SocketException ex)
                 {
@@ -553,6 +603,37 @@ namespace IL2KoreaUdpPlugin
         private static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private void ParseTelemetryPacket(byte[] data)
+        {
+            if (!TelemetryPacketParser.TryParse(data, out TelemetryPacketParser.Sample sample))
+            {
+                _invalidTelemetryPackets++;
+                return;
+            }
+
+            _telemetryTick = sample.Tick;
+            _engineCount = sample.EngineCount;
+            _engineRpmAverage = sample.HasEngineRpm ? sample.EngineRpmAverage : 0;
+            _engineRpmMax = sample.HasEngineRpm ? sample.EngineRpmMax : 0;
+            _engineShakeFrequency = sample.HasEngineShakeFrequency
+                ? sample.EngineShakeFrequency
+                : 0;
+            _engineShakeAmplitude = sample.HasEngineShakeAmplitude
+                ? sample.EngineShakeAmplitude
+                : 0;
+
+            long nowTicks = DateTime.UtcNow.Ticks;
+            if (sample.GunFire)
+            {
+                _gunFired_Inferred = true;
+                Interlocked.Exchange(
+                    ref _gunFireEndTicks,
+                    nowTicks + TimeSpan.TicksPerMillisecond * 80);
+            }
+            _isTelemetryReceiving = true;
+            Interlocked.Exchange(ref _lastTelemetryPacketTicks, nowTicks);
         }
     }
 }

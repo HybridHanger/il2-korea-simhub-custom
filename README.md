@@ -20,7 +20,11 @@ The installer handles the plugin build, SimHub installation, game telemetry conf
 
    The script finds SimHub in its normal installation locations, builds and installs the plugin, backs up and updates IL-2 Korea's `startup.cfg`, then applies the ShakeIt profile to your active SimHub profile.
 
-3. Start SimHub, then IL-2 Korea. In SimHub's Property Explorer, verify that `IL2KoreaPlugin.IL2Korea.IsReceiving` becomes `true` while the game is running. Begin with very low transducer gain and tune one effect at a time.
+3. Start SimHub, then IL-2 Korea. In SimHub's Property Explorer, verify that
+   `IL2KoreaPlugin.IL2Korea.IsReceiving` and
+   `IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving` become `true` while the game
+   is running. Begin with very low transducer gain and tune one effect at a
+   time.
 
 ### If automatic detection fails
 
@@ -34,10 +38,6 @@ If Python is unavailable, the installer completes the plugin and game setup but 
 
 Optional: run `python tools\Sync_IL2_Triggers.py` after installation to generate the gunfire trigger formula from IL-2's `current.map`.
 
-The installer also synchronizes Engine Vibration with the throttle axis found
-in `current.map`. If your physical axis runs backward in SimHub, close SimHub
-and rerun `python tools\Sync_IL2_Throttle.py --invert`.
-
 The supplied effects and values target tactile transducers. Do not treat the included motion-related mappings as safe motion-platform presets.
 
 ## Tactile and motion architecture
@@ -47,12 +47,12 @@ front-right, rear-left, and rear-right. Its effects use filtered vibration,
 motion-onset, shock, and recoil properties; they do not assume that `AccZ`
 contains a `+9.81 m/s²` gravity baseline.
 
-Because the decoded motion packet has no RPM field, the installer reads IL-2's
-all-engine throttle binding and synchronizes Engine Vibration to the matching
-SimHub controller axis. Acceleration-derived vibration remains a separate
-Airframe Buffet effect, so moving the flight stick cannot change the engine
-effect. If the throttle axis cannot be detected, Engine Vibration uses a modest
-receiving-only fallback instead.
+Engine Vibration uses the game's documented engine RPM and shake-amplitude
+telemetry. It therefore follows actual engine operation instead of throttle or
+flight-control position: an engine shutdown or fuel-starved engine can fall
+silent even when the throttle remains open. Acceleration-derived vibration
+remains a separate Airframe Buffet effect, so moving the flight stick cannot
+change the engine effect.
 
 The plugin also retains the unmodified orientation, angular-rate, and
 acceleration fields for future motion-platform integrations. A motion platform
@@ -70,7 +70,13 @@ and confirmed packet semantics are documented in
 ## Components
 
 ### 1. IL-2 Korea UDP Plugin (`plugin/`)
-A custom C# SimHub plugin that listens on UDP port `24321` to read the raw `[motiondevice]` telemetry stream from IL-2 Korea. It distinguishes exact 44-byte motion packets from other datagrams on the shared port, rejects non-finite samples, and calculates source-tick derivatives and filtered signals. Properties include `JerkX/Y/Z`, `AngularAccelX/Y/Z`, `DynamicAccX/Y/Z`, `DynamicSpinX/Y/Z`, `AccVibrationRms`, and `AngularVibrationRms` under the `IL2KoreaPlugin.IL2Korea` namespace.
+A custom C# SimHub plugin that listens on UDP port `24321` and decodes both the
+raw `[motiondevice]` stream and the documented `[telemetrydevice]` stream from
+IL-2 Korea. It distinguishes the packet types on the shared port, rejects
+malformed or non-finite samples, and calculates source-tick derivatives and
+filtered signals. In addition to the motion-derived properties, it exposes
+`EngineRpmAverage`, `EngineRpmMax`, `EngineShakeFrequency`, and
+`EngineShakeAmplitude` under the `IL2KoreaPlugin.IL2Korea` namespace.
 
 ### 2. SimHub Profile Injector (`tools/inject_simhub.py`)
 A python script that safely modifies the active SimHub `ShakeITBassShakersSettingsV2.json` to inject advanced formulas for Custom Effects.

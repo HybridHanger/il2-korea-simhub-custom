@@ -53,11 +53,14 @@ class TactileProfileTests(unittest.TestCase):
                     actual.append(short)
             self.assertEqual(routed, " ".join(actual), name)
 
-    def test_engine_vibration_fallback_is_not_motion_driven(self):
+    def test_engine_vibration_uses_authoritative_engine_state_only(self):
         expression = self.by_name["Engine Vibration"]["FrontLeftFormula"]["Expression"]
-        self.assertIn("return 18.0", expression)
+        self.assertIn("IsTelemetryReceiving", expression)
+        self.assertIn("EngineRpmMax", expression)
+        self.assertIn("EngineShakeAmplitude", expression)
         self.assertNotIn("AccVibrationRms", expression)
         self.assertNotIn("DynamicAcc", expression)
+        self.assertNotIn("JoystickPlugin", expression)
         self.assertEqual(38, self.by_name["Engine Vibration"]["Output"]["Frequency"])
 
     def test_reinstall_preserves_matching_container_ids(self):

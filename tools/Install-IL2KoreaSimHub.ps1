@@ -104,12 +104,6 @@ if (-not $SkipShakeItProfile) {
         if ($startupConfig) {
             $gameDirectory = Split-Path -Parent (Split-Path -Parent $startupConfig)
             $env:IL2_KOREA_INPUT_MAP = Join-Path $gameDirectory 'data\Input\current.map'
-            Write-Host 'Synchronizing engine vibration with the configured throttle axis...'
-            & $python.Source (Join-Path $repoRoot 'tools\Sync_IL2_Throttle.py')
-            if ($LASTEXITCODE -ne 0) {
-                Write-Warning 'Throttle synchronization failed; Engine Vibration will use its constant fallback.'
-            }
-
             Write-Host 'Generating the trigger-gated gunfire effect...'
             & $python.Source (Join-Path $repoRoot 'tools\Sync_IL2_Triggers.py')
             if ($LASTEXITCODE -ne 0) { throw 'Gunfire trigger synchronization failed.' }

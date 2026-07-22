@@ -5,29 +5,29 @@
   "EffectsContainers": [
     {
       "Name": "Engine Vibration",
-      "Description": "Throttle-synchronized engine vibration",
+      "Description": "Game-reported engine shake amplitude",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 55.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return 18.0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);"
       },
       "FrontRightFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return 18.0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);"
       },
       "RearLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return 18.0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);"
       },
       "RearRightFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return 18.0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);"
       },
       "ForceFrequencies": false,
       "FrontLeftFrequencyFormula": {
