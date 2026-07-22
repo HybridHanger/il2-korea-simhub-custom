@@ -74,7 +74,7 @@ def build_formula(property_name, inverted=False):
         "root.il2RpmObserved = false; root.il2RpmPeak = 0; return 0; } "
         "var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); "
         "if (root.il2RpmObserved && !(root.il2RpmPeak > 0)) root.il2RpmObserved = false; "
-        "if (rpm != null && rpm > 50) { root.il2RpmObserved = true; "
+        "if (rpm != null && rpm > 0.000001) { root.il2RpmObserved = true; "
         "root.il2RpmPeak = Math.max(root.il2RpmPeak || 0, rpm); } "
         "var shake = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); "
         "var engineFactor = root.il2RpmObserved "

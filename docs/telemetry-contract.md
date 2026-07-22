@@ -61,13 +61,14 @@ across throttle changes, but a later live session confirmed usable RPM and also
 showed that shake amplitude remained nonzero after fuel cutoff. The installed
 `Engine Vibration` formula therefore uses the configured all-engine throttle
 axis for commanded intensity and learns whether the current session has ever
-produced valid RPM. Once observed, a square-root envelope of current RPM versus
-the session's peak RPM fades vibration during spool-down and reaches zero with
-the engine stopped. The shake deadzone remains the compatibility gate for
-aircraft without RPM. If the throttle binding cannot be resolved, the base
-profile uses a smooth amplitude-only fallback. `AccVibrationRms` feeds the
-separate `Airframe Buffet` effect, so control-induced motion cannot modulate the
-engine effect.
+produced any positive RPM above a small floating-point noise floor. No physical
+RPM unit or minimum-idle assumption is made. Once observed, a square-root
+envelope of current RPM versus the session's peak RPM fades vibration during
+spool-down and reaches zero with the engine stopped. The shake deadzone remains
+the compatibility gate for aircraft without RPM. If the throttle binding cannot
+be resolved, the base profile uses a smooth amplitude-only fallback.
+`AccVibrationRms` feeds the separate `Airframe Buffet` effect, so
+control-induced motion cannot modulate the engine effect.
 
 ## Calibration capture matrix
 

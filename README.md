@@ -51,9 +51,9 @@ contains a `+9.81 m/s²` gravity baseline.
 
 Engine Vibration intensity follows only the configured all-engine throttle
 axis. When the current aircraft produces valid RPM, the formula remembers that
-capability and tracks its observed RPM peak. A square-root RPM envelope then
-lets fuel cutoff fade the effect naturally as the engine spools down to zero.
-Aircraft that never populate RPM retain the engine-shake gate.
+capability at any scale and tracks its observed RPM peak. A square-root RPM
+envelope then lets fuel cutoff fade the effect naturally as the engine spools
+down to zero. Aircraft that never populate RPM retain the engine-shake gate.
 Acceleration-derived vibration remains a separate Airframe Buffet effect, so
 moving the flight stick cannot change the engine effect. If automatic throttle
 detection fails, the profile falls back to engine-shake amplitude alone.
