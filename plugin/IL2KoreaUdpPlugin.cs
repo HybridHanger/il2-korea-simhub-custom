@@ -138,6 +138,7 @@ namespace IL2KoreaUdpPlugin
         private volatile int _lastDatagramSize;
         private volatile int _droppedSourceFrames;
         private volatile int _invalidTelemetryPackets;
+        private volatile int _gunFireEvents;
 
         /// <summary>Timestamp of the last valid packet for timeout detection.</summary>
         private long _lastPacketTicks;
@@ -193,6 +194,7 @@ namespace IL2KoreaUdpPlugin
 
             // Status properties
             pluginManager.AddProperty("IL2Korea.IsReceiving", this.GetType(), false);
+            pluginManager.AddProperty("IL2Korea.GunFired", this.GetType(), false);
             pluginManager.AddProperty("IL2Korea.GunFired_Inferred", this.GetType(), false);
             pluginManager.AddProperty("IL2Korea.JerkX", this.GetType(), 0.0f);
             pluginManager.AddProperty("IL2Korea.JerkY", this.GetType(), 0.0f);
@@ -222,6 +224,7 @@ namespace IL2KoreaUdpPlugin
             pluginManager.AddProperty("IL2Korea.LastDatagramSize", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.DroppedSourceFrames", this.GetType(), 0);
             pluginManager.AddProperty("IL2Korea.InvalidTelemetryPackets", this.GetType(), 0);
+            pluginManager.AddProperty("IL2Korea.GunFireEvents", this.GetType(), 0);
 
             // Start the background UDP listener
             StartListener();
@@ -313,6 +316,7 @@ namespace IL2KoreaUdpPlugin
             pluginManager.SetPropertyValue("IL2Korea.AccZ", this.GetType(), _accZ);
 
             pluginManager.SetPropertyValue("IL2Korea.IsReceiving", this.GetType(), receiving);
+            pluginManager.SetPropertyValue("IL2Korea.GunFired", this.GetType(), _gunFired_Inferred);
             pluginManager.SetPropertyValue("IL2Korea.GunFired_Inferred", this.GetType(), _gunFired_Inferred);
             pluginManager.SetPropertyValue("IL2Korea.JerkX", this.GetType(), _jerkX);
             pluginManager.SetPropertyValue("IL2Korea.JerkY", this.GetType(), _jerkY);
@@ -342,6 +346,7 @@ namespace IL2KoreaUdpPlugin
             pluginManager.SetPropertyValue("IL2Korea.LastDatagramSize", this.GetType(), _lastDatagramSize);
             pluginManager.SetPropertyValue("IL2Korea.DroppedSourceFrames", this.GetType(), _droppedSourceFrames);
             pluginManager.SetPropertyValue("IL2Korea.InvalidTelemetryPackets", this.GetType(), _invalidTelemetryPackets);
+            pluginManager.SetPropertyValue("IL2Korea.GunFireEvents", this.GetType(), _gunFireEvents);
         }
 
         // =====================================================================
@@ -627,6 +632,7 @@ namespace IL2KoreaUdpPlugin
             long nowTicks = DateTime.UtcNow.Ticks;
             if (sample.GunFire)
             {
+                _gunFireEvents++;
                 _gunFired_Inferred = true;
                 Interlocked.Exchange(
                     ref _gunFireEndTicks,

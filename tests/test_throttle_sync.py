@@ -26,13 +26,16 @@ class ThrottleSyncTests(unittest.TestCase):
             throttle_sync.resolve_property((7, "RY", False), known, settings),
         )
 
-    def test_formula_uses_throttle_for_intensity_and_shake_only_as_gate(self):
+    def test_formula_uses_throttle_for_intensity_and_engine_state_as_gate(self):
         formula = throttle_sync.build_formula("JoystickPlugin.Throttle_RY")
         self.assertIn("JoystickPlugin.Throttle_RY", formula)
         self.assertIn("raw / 65535.0", formula)
         self.assertIn("EngineShakeAmplitude", formula)
-        self.assertIn("shake <= 0.00025", formula)
-        self.assertNotIn("EngineRpm", formula)
+        self.assertIn("EngineRpmMax", formula)
+        self.assertIn("root.il2RpmObserved", formula)
+        self.assertIn("root.il2RpmPeak", formula)
+        self.assertIn("rpm > 50", formula)
+        self.assertIn("Math.sqrt", formula)
         self.assertNotIn("AccVibrationRms", formula)
         inverted = throttle_sync.build_formula("JoystickPlugin.Throttle_RY", inverted=True)
         self.assertIn("1.0 - raw / 65535.0", inverted)
@@ -50,7 +53,7 @@ class ThrottleSyncTests(unittest.TestCase):
         }]}
         throttle_sync.apply_formula(data, "new formula")
         effect = data["Profiles"][0]["EffectsContainers"][0]
-        self.assertEqual("Engine-state-gated throttle vibration", effect["Description"])
+        self.assertEqual("Throttle intensity with learned RPM envelope", effect["Description"])
         for corner in ("FrontLeft", "FrontRight", "RearLeft", "RearRight"):
             self.assertEqual("new formula", effect[f"{corner}Formula"]["Expression"])
 

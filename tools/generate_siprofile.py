@@ -78,6 +78,7 @@ def write_property_reference(effects):
             "EngineRpmAverage", "EngineRpmMax", "EngineShakeFrequency",
             "EngineShakeAmplitude",
         ],
+        "eventProperties": ["GunFired", "GunFired_Inferred"],
         "derivedProperties": [
             "JerkX", "JerkY", "JerkZ",
             "AngularAccelX", "AngularAccelY", "AngularAccelZ",
@@ -87,7 +88,8 @@ def write_property_reference(effects):
         ],
         "diagnosticProperties": [
             "PacketsPerSecond", "DroppedSourceFrames", "IgnoredDatagrams",
-            "InvalidMotionPackets", "InvalidTelemetryPackets", "LastDatagramSize",
+            "InvalidMotionPackets", "InvalidTelemetryPackets", "GunFireEvents",
+            "LastDatagramSize",
         ],
         "tactileEffects": [
             {

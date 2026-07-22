@@ -32,8 +32,9 @@ documented 0–1 range, while frequency takes the highest active value. A runnin
 engine therefore keeps its full contribution when another engine has stopped.
 Missing indicators clear immediately, and the entire telemetry state clears
 after a two-second stream timeout, so stale values cannot leave a transducer
-running. The documented `GUN_FIRE` event also supplies the existing short
-gunfire gate.
+running. The documented `GUN_FIRE` event raises `GunFired` and increments the
+cumulative `GunFireEvents` diagnostic. `GunFired_Inferred` remains as a
+backward-compatible alias.
 
 ## Acceleration semantics are not yet confirmed
 
@@ -55,13 +56,15 @@ They are intended as tactile features, not motion-platform commands.
 
 The 44-byte motion packet does not provide engine state, so engine amplitude is
 not inferred from acceleration. Live testing found that the tested aircraft
-reports zero RPM and a nearly constant shake amplitude (0.005) across throttle
-changes. The installed `Engine Vibration` formula therefore uses the configured
-all-engine throttle axis for intensity and the documented engine shake
-amplitude only as an on/off gate. A small shake deadzone rejects a stopped
-engine. Shutdown, fuel starvation, and engine failure can therefore stop the
-effect when the game stops its shake output, even if the throttle is open. RPM
-remains diagnostic only. If the throttle binding cannot be resolved, the base
+initially reported zero RPM and a nearly constant shake amplitude (0.005)
+across throttle changes, but a later live session confirmed usable RPM and also
+showed that shake amplitude remained nonzero after fuel cutoff. The installed
+`Engine Vibration` formula therefore uses the configured all-engine throttle
+axis for commanded intensity and learns whether the current session has ever
+produced valid RPM. Once observed, a square-root envelope of current RPM versus
+the session's peak RPM fades vibration during spool-down and reaches zero with
+the engine stopped. The shake deadzone remains the compatibility gate for
+aircraft without RPM. If the throttle binding cannot be resolved, the base
 profile uses a smooth amplitude-only fallback. `AccVibrationRms` feeds the
 separate `Airframe Buffet` effect, so control-induced motion cannot modulate the
 engine effect.

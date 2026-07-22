@@ -23,6 +23,10 @@
     "EngineShakeFrequency",
     "EngineShakeAmplitude"
   ],
+  "eventProperties": [
+    "GunFired",
+    "GunFired_Inferred"
+  ],
   "derivedProperties": [
     "JerkX",
     "JerkY",
@@ -46,6 +50,7 @@
     "IgnoredDatagrams",
     "InvalidMotionPackets",
     "InvalidTelemetryPackets",
+    "GunFireEvents",
     "LastDatagramSize"
   ],
   "tactileEffects": [
@@ -95,9 +100,9 @@
       "formula": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;"
     },
     {
-      "name": "Gun Recoil (Trigger Sync)",
-      "description": "Gunfire: trigger-gated recoil telemetry",
-      "formula": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
+      "name": "Gun Recoil",
+      "description": "Gunfire event recoil",
+      "formula": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired') ? 100 : 0;"
     }
   ]
 }

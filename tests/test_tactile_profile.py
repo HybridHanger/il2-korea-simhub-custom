@@ -39,7 +39,7 @@ class TactileProfileTests(unittest.TestCase):
             "Vertical Motion Onset": "FL FR RL RR",
             "Airframe Buffet": "FL FR RL RR",
             "Turbulence": "FL FR RL RR",
-            "Gun Recoil (Trigger Sync)": "FL FR",
+            "Gun Recoil": "FL FR",
         }
         for name, routed in expected.items():
             actual = []
@@ -65,6 +65,12 @@ class TactileProfileTests(unittest.TestCase):
         self.assertNotIn("JoystickPlugin", expression)
         self.assertEqual(38, self.by_name["Engine Vibration"]["Output"]["Frequency"])
 
+    def test_gun_recoil_uses_plugin_gunfire_signal(self):
+        expression = self.by_name["Gun Recoil"]["FrontLeftFormula"]["Expression"]
+        self.assertIn("IL2KoreaPlugin.IL2Korea.GunFired", expression)
+        self.assertNotIn("JoystickPlugin", expression)
+        self.assertNotIn("JerkX", expression)
+
     def test_reinstall_preserves_matching_container_ids(self):
         data = {
             "activeProfileId": "profile-1",
@@ -83,6 +89,23 @@ class TactileProfileTests(unittest.TestCase):
         self.assertEqual("profile-1", profile_id)
         self.assertEqual("stable-id", effects[0]["ContainerId"])
         self.assertEqual("profile-1", data["LastGameProfiles"]["il2"])
+
+    def test_reinstall_migrates_trigger_sync_gun_name(self):
+        data = {
+            "activeProfileId": "profile-1",
+            "Profiles": [{
+                "ProfileId": "profile-1",
+                "Name": "IL-2 Korea Custom",
+                "EffectsContainers": [{
+                    "Name": "Gun Recoil (Trigger Sync)",
+                    "ContainerId": "legacy-gun-id",
+                }],
+            }],
+        }
+        effects = copy.deepcopy(self.effects)
+        inject_simhub.inject_effects(data, effects)
+        gun = next(effect for effect in effects if effect["Name"] == "Gun Recoil")
+        self.assertEqual("legacy-gun-id", gun["ContainerId"])
 
     def test_reinstall_migrates_simhub_profile_that_discarded_effect_names(self):
         data = {

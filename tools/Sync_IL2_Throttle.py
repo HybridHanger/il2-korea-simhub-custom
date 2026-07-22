@@ -69,15 +69,23 @@ def build_formula(property_name, inverted=False):
     escaped = property_name.replace("\\", "\\\\").replace("'", "\\'")
     normalizer = "1.0 - raw / 65535.0" if inverted else "raw / 65535.0"
     return (
-        "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-        "if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; "
+        "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving') || "
+        "!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) { "
+        "root.il2RpmObserved = false; root.il2RpmPeak = 0; return 0; } "
+        "var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); "
+        "if (root.il2RpmObserved && !(root.il2RpmPeak > 0)) root.il2RpmObserved = false; "
+        "if (rpm != null && rpm > 50) { root.il2RpmObserved = true; "
+        "root.il2RpmPeak = Math.max(root.il2RpmPeak || 0, rpm); } "
         "var shake = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); "
-        "if (shake <= 0.00025) return 0; "
+        "var engineFactor = root.il2RpmObserved "
+        "? Math.sqrt(Math.min(Math.max(rpm / root.il2RpmPeak, 0), 1)) "
+        ": (shake > 0.00025 ? 1 : 0); "
+        "if (engineFactor <= 0) return 0; "
         f"var raw = $prop('{escaped}'); "
         "if (raw == null) return 18; "
         f"var throttle = Math.min(Math.max({normalizer}, 0), 1); "
         "var shaped = throttle*throttle*(3-2*throttle); "
-        "return 18 + shaped*42;"
+        "return (18 + shaped*42) * engineFactor;"
     )
 
 
@@ -101,6 +109,8 @@ def apply_formula(data, formula):
         "Throttle-synchronized engine vibration",
         "Game-reported engine shake amplitude",
         "Engine-state-gated throttle vibration",
+        "Throttle intensity with learned RPM shutdown gate",
+        "Throttle intensity with learned RPM envelope",
     }
     effect = next(
         (
@@ -113,7 +123,7 @@ def apply_formula(data, formula):
     if effect is None:
         raise ValueError("Engine Vibration effect was not found")
     effect["Name"] = "Engine Vibration"
-    effect["Description"] = "Engine-state-gated throttle vibration"
+    effect["Description"] = "Throttle intensity with learned RPM envelope"
     for corner in ("FrontLeft", "FrontRight", "RearLeft", "RearRight"):
         formula_data = effect.get(f"{corner}Formula", {})
         if formula_data.get("Expression"):

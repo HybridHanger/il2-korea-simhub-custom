@@ -115,7 +115,7 @@ def get_base_formula(effect_name):
     if "Gun" in effect_name:
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
-            "return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
+            "return $prop('IL2KoreaPlugin.IL2Korea.GunFired') ? 100 : 0;"
         )
 
     return ""
@@ -192,7 +192,7 @@ effects_setup = [
     ("Vertical Motion Onset",  "Rapid vertical-load changes",                     75, 20, 50,  "all"),
     ("Airframe Buffet",        "Strong high-frequency acceleration buffet",       75, 80, 200, "all"),
     ("Turbulence",             "High-frequency angular disturbance",              55, 40, 120, "all"),
-    ("Gun Recoil (Trigger Sync)", "Gunfire: trigger-gated recoil telemetry",       40, 100, 250, "front"),
+    ("Gun Recoil",             "Gunfire event recoil",                           40, 100, 250, "front"),
 ]
 
 def build_effects_containers():
@@ -238,11 +238,25 @@ def inject_effects(data, effects_containers):
             "Throttle-synchronized engine vibration",
             "Game-reported engine shake amplitude",
             "Engine-state-gated throttle vibration",
+            "Throttle intensity with learned RPM shutdown gate",
+            "Throttle intensity with learned RPM envelope",
+        ),
+        "Gun Recoil": (
+            "Gunfire: trigger-gated recoil telemetry",
+            "Gunfire event recoil",
         ),
     }
+    name_aliases = {
+        "Gun Recoil": ("Gun Recoil (Trigger Sync)",),
+    }
     for effect in effects_containers:
-        if effect.get("Name") in existing_ids:
-            effect["ContainerId"] = existing_ids[effect["Name"]]
+        candidate_names = (effect.get("Name"),) + name_aliases.get(effect.get("Name"), ())
+        matching_name_id = next(
+            (existing_ids[item] for item in candidate_names if item in existing_ids),
+            None,
+        )
+        if matching_name_id:
+            effect["ContainerId"] = matching_name_id
             continue
         descriptions = (effect.get("Description"),) + description_aliases.get(effect.get("Name"), ())
         matching_id = next(

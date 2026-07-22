@@ -36,8 +36,6 @@ The installer does not require source-file edits. Supply the installation folder
 
 If Python is unavailable, the installer completes the plugin and game setup but skips the optional ShakeIt profile. Install Python and run it again with `-SkipGameConfig` to add the profile later.
 
-Optional: run `python tools\Sync_IL2_Triggers.py` after installation to generate the gunfire trigger formula from IL-2's `current.map`.
-
 The installer also maps Engine Vibration intensity to the all-engine throttle
 axis configured in `current.map`. If that axis runs backward in SimHub, close
 SimHub and rerun `python tools\Sync_IL2_Throttle.py --invert`.
@@ -52,12 +50,19 @@ motion-onset, shock, and recoil properties; they do not assume that `AccZ`
 contains a `+9.81 m/s²` gravity baseline.
 
 Engine Vibration intensity follows only the configured all-engine throttle
-axis. The game's documented engine shake amplitude acts as an on/off gate, so
-shutdown or fuel starvation can silence the effect even if the throttle remains
-open. RPM remains diagnostic because it is not populated by every aircraft.
+axis. When the current aircraft produces valid RPM, the formula remembers that
+capability and tracks its observed RPM peak. A square-root RPM envelope then
+lets fuel cutoff fade the effect naturally as the engine spools down to zero.
+Aircraft that never populate RPM retain the engine-shake gate.
 Acceleration-derived vibration remains a separate Airframe Buffet effect, so
 moving the flight stick cannot change the engine effect. If automatic throttle
 detection fails, the profile falls back to engine-shake amplitude alone.
+
+Gun Recoil consumes the plugin's `GunFired` signal directly. This signal is
+raised by the documented `GUN_FIRE` telemetry event, with the existing strong
+recoil detector retained only as a plugin-level fallback. The cumulative
+`GunFireEvents` diagnostic makes short events easy to verify in Property
+Explorer.
 
 The plugin also retains the unmodified orientation, angular-rate, and
 acceleration fields for future motion-platform integrations. A motion platform
@@ -81,14 +86,8 @@ IL-2 Korea. It distinguishes the packet types on the shared port, rejects
 malformed or non-finite samples, and calculates source-tick derivatives and
 filtered signals. In addition to the motion-derived properties, it exposes
 `EngineRpmAverage`, `EngineRpmMax`, `EngineShakeFrequency`, and
-`EngineShakeAmplitude` under the `IL2KoreaPlugin.IL2Korea` namespace.
+`EngineShakeAmplitude`, plus `GunFired` and `GunFireEvents`, under the
+`IL2KoreaPlugin.IL2Korea` namespace.
 
 ### 2. SimHub Profile Injector (`tools/inject_simhub.py`)
 A python script that safely modifies the active SimHub `ShakeITBassShakersSettingsV2.json` to inject advanced formulas for Custom Effects.
-
-### 3. IL-2 Trigger Sync (`tools/Sync_IL2_Triggers.py`)
-Because engine vibration in WW2 aircraft is so extreme, pure kinematics cannot reliably distinguish a gun firing from normal engine noise without false positives. This script automates the creation of a "joystick gate".
-
-It reads IL-2 Korea's `current.map` configuration and generates a JavaScript joystick gate for the configured weapon buttons. It combines the gate with a lightweight physical recoil check so a held trigger does not produce output after ammunition is exhausted.
-
-This is an inference-based effect; tune its thresholds for your aircraft and transducer setup.

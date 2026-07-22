@@ -110,9 +110,6 @@ if (-not $SkipShakeItProfile) {
                 Write-Warning 'Throttle binding failed; Engine Vibration will use engine-shake amplitude only.'
             }
 
-            Write-Host 'Generating the trigger-gated gunfire effect...'
-            & $python.Source (Join-Path $repoRoot 'tools\Sync_IL2_Triggers.py')
-            if ($LASTEXITCODE -ne 0) { throw 'Gunfire trigger synchronization failed.' }
         }
     }
     else {

@@ -38,6 +38,6 @@ if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2Korea
 // Routing: FL, FR, RL, RR; tone: 40 Hz
 if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if ($prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred')) return 0; var value = $prop('IL2KoreaPlugin.IL2Korea.AngularVibrationRms'); var u = Math.min(Math.max((value - 0.0005) / 0.0095, 0), 1); return u*u*(3-2*u)*100;
 
-// Gun Recoil (Trigger Sync) — Gunfire: trigger-gated recoil telemetry
+// Gun Recoil — Gunfire event recoil
 // Routing: FL, FR; tone: 100 Hz
-if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;
+if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired') ? 100 : 0;

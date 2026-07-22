@@ -528,20 +528,20 @@
       }
     },
     {
-      "Name": "Gun Recoil (Trigger Sync)",
-      "Description": "Gunfire: trigger-gated recoil telemetry",
+      "Name": "Gun Recoil",
+      "Description": "Gunfire event recoil",
       "ContainerType": "CustomEffectContainer",
       "IsEnabled": true,
       "Gain": 40.0,
       "FrontLeftFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired') ? 100 : 0;"
       },
       "FrontRightFormula": {
         "JSExt": 0,
         "Interpreter": 1,
-        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired_Inferred') ? 100 : 0;"
+        "Expression": "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; return $prop('IL2KoreaPlugin.IL2Korea.GunFired') ? 100 : 0;"
       },
       "RearLeftFormula": {
         "Expression": ""
@@ -563,7 +563,7 @@
         "Expression": ""
       },
       "AlwaysExecute": true,
-      "ContainerId": "61784491-3d68-5df0-8d00-700fd93dff08",
+      "ContainerId": "a523d379-7fe2-586b-895e-25beac0d3944",
       "AggregationMode": "Corners",
       "Filter": {
         "GammaValue": 1.0,
