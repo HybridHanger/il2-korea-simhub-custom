@@ -56,8 +56,10 @@ class TactileProfileTests(unittest.TestCase):
     def test_engine_vibration_uses_authoritative_engine_state_only(self):
         expression = self.by_name["Engine Vibration"]["FrontLeftFormula"]["Expression"]
         self.assertIn("IsTelemetryReceiving", expression)
-        self.assertIn("EngineRpmMax", expression)
         self.assertIn("EngineShakeAmplitude", expression)
+        self.assertNotIn("EngineRpm", expression)
+        self.assertIn("amplitude <= 0.00025", expression)
+        self.assertIn("return 18 +", expression)
         self.assertNotIn("AccVibrationRms", expression)
         self.assertNotIn("DynamicAcc", expression)
         self.assertNotIn("JoystickPlugin", expression)

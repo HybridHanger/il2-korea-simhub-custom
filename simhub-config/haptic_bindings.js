@@ -4,7 +4,7 @@
 
 // Engine Vibration — Game-reported engine shake amplitude
 // Routing: FL, FR, RL, RR; tone: 38 Hz
-if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (rpm <= 0 || amplitude <= 0) return 0; return Math.min(Math.max(amplitude * 100, 0), 100);
+if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); if (amplitude <= 0.00025) return 0; var u = Math.min(Math.max((amplitude - 0.00025) / 0.00975, 0), 1); return 18 + u*u*(3-2*u)*82;
 
 // Heavy Airframe Shock — Impacts and abrupt whole-airframe acceleration
 // Routing: FL, FR, RL, RR; tone: 10 Hz

@@ -54,12 +54,17 @@ RMS values use a 5 Hz high-pass residual and a 150 ms, time-based RMS envelope.
 They are intended as tactile features, not motion-platform commands.
 
 The 44-byte motion packet does not provide engine state, so engine amplitude is
-not inferred from acceleration. `Engine Vibration` instead uses the documented
-telemetry packet's engine shake amplitude, guarded by live telemetry and
-non-zero engine RPM. This allows shutdown, fuel starvation, and engine failure
-to reduce or stop the effect even if the throttle is open. `AccVibrationRms`
-feeds the separate `Airframe Buffet` effect, so control-induced motion cannot
-modulate the engine effect.
+not inferred from acceleration. Live testing found that the tested aircraft
+reports zero RPM and a nearly constant shake amplitude (0.005) across throttle
+changes. The installed `Engine Vibration` formula therefore uses the configured
+all-engine throttle axis for intensity and the documented engine shake
+amplitude only as an on/off gate. A small shake deadzone rejects a stopped
+engine. Shutdown, fuel starvation, and engine failure can therefore stop the
+effect when the game stops its shake output, even if the throttle is open. RPM
+remains diagnostic only. If the throttle binding cannot be resolved, the base
+profile uses a smooth amplitude-only fallback. `AccVibrationRms` feeds the
+separate `Airframe Buffet` effect, so control-induced motion cannot modulate the
+engine effect.
 
 ## Calibration capture matrix
 

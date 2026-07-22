@@ -30,10 +30,10 @@ def get_base_formula(effect_name):
         return (
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsReceiving')) return 0; "
             "if (!$prop('IL2KoreaPlugin.IL2Korea.IsTelemetryReceiving')) return 0; "
-            "var rpm = $prop('IL2KoreaPlugin.IL2Korea.EngineRpmMax'); "
             "var amplitude = $prop('IL2KoreaPlugin.IL2Korea.EngineShakeAmplitude'); "
-            "if (rpm <= 0 || amplitude <= 0) return 0; "
-            "return Math.min(Math.max(amplitude * 100, 0), 100);"
+            "if (amplitude <= 0.00025) return 0; "
+            "var u = Math.min(Math.max((amplitude - 0.00025) / 0.00975, 0), 1); "
+            "return 18 + u*u*(3-2*u)*82;"
         )
 
     if "Airframe Buffet" in effect_name:
@@ -237,6 +237,7 @@ def inject_effects(data, effects_containers):
             "Persistent engine bed plus telemetry vibration",
             "Throttle-synchronized engine vibration",
             "Game-reported engine shake amplitude",
+            "Engine-state-gated throttle vibration",
         ),
     }
     for effect in effects_containers:

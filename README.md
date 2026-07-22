@@ -38,6 +38,10 @@ If Python is unavailable, the installer completes the plugin and game setup but 
 
 Optional: run `python tools\Sync_IL2_Triggers.py` after installation to generate the gunfire trigger formula from IL-2's `current.map`.
 
+The installer also maps Engine Vibration intensity to the all-engine throttle
+axis configured in `current.map`. If that axis runs backward in SimHub, close
+SimHub and rerun `python tools\Sync_IL2_Throttle.py --invert`.
+
 The supplied effects and values target tactile transducers. Do not treat the included motion-related mappings as safe motion-platform presets.
 
 ## Tactile and motion architecture
@@ -47,12 +51,13 @@ front-right, rear-left, and rear-right. Its effects use filtered vibration,
 motion-onset, shock, and recoil properties; they do not assume that `AccZ`
 contains a `+9.81 m/s²` gravity baseline.
 
-Engine Vibration uses the game's documented engine RPM and shake-amplitude
-telemetry. It therefore follows actual engine operation instead of throttle or
-flight-control position: an engine shutdown or fuel-starved engine can fall
-silent even when the throttle remains open. Acceleration-derived vibration
-remains a separate Airframe Buffet effect, so moving the flight stick cannot
-change the engine effect.
+Engine Vibration intensity follows only the configured all-engine throttle
+axis. The game's documented engine shake amplitude acts as an on/off gate, so
+shutdown or fuel starvation can silence the effect even if the throttle remains
+open. RPM remains diagnostic because it is not populated by every aircraft.
+Acceleration-derived vibration remains a separate Airframe Buffet effect, so
+moving the flight stick cannot change the engine effect. If automatic throttle
+detection fails, the profile falls back to engine-shake amplitude alone.
 
 The plugin also retains the unmodified orientation, angular-rate, and
 acceleration fields for future motion-platform integrations. A motion platform
