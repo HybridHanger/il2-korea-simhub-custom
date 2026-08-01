@@ -100,7 +100,7 @@ internal sealed record SetupOptions(
 
     internal static void PrintHelp()
     {
-        Console.WriteLine("IL2KoreaSetup.exe [options]");
+        Console.WriteLine("HH-SimHub-IL2Korea-Setup.exe [options]");
         Console.WriteLine("  --simhub PATH          SimHub installation directory");
         Console.WriteLine("  --game PATH            IL-2 Korea installation directory");
         Console.WriteLine("  --skip-game-config     Do not edit startup.cfg");

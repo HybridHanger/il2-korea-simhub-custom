@@ -9,10 +9,10 @@ This repository contains tools and a custom UDP plugin to integrate IL-2 Sturmov
 
 The guided Windows installer handles the SimHub plugin, IL-2 telemetry configuration, four-transducer ShakeIt profile, and throttle binding. It is one self-contained executable: users do not need Python, PowerShell, the .NET runtime, or the source repository. It creates timestamped backups before changing existing configuration files.
 
-1. Install SimHub and obtain `IL2KoreaSetup.exe` from a project release (or
+1. Install SimHub and obtain `HH-SimHub-IL2Korea-Setup.exe` from a project release (or
    build it using the maintainer instructions linked below).
 
-2. Close SimHub and IL-2 Korea, then double-click `IL2KoreaSetup.exe`. Accept the Windows administrator prompt and follow the detected-path and confirmation prompts.
+2. Close SimHub and IL-2 Korea, then double-click `HH-SimHub-IL2Korea-Setup.exe`. Accept the Windows administrator prompt and follow the detected-path and confirmation prompts.
 
 3. Start SimHub, then IL-2 Korea. In SimHub's Property Explorer, verify that
    `IL2KoreaPlugin.IL2Korea.IsReceiving` and
@@ -25,7 +25,7 @@ The guided Windows installer handles the SimHub plugin, IL-2 telemetry configura
 Enter the requested SimHub or IL-2 installation folder in the setup window. Advanced users can also supply the paths at a terminal:
 
 ```text
-IL2KoreaSetup.exe --simhub "D:\SimHub" --game "D:\Games\IL2Series"
+HH-SimHub-IL2Korea-Setup.exe --simhub "D:\SimHub" --game "D:\Games\IL2Series"
 ```
 
 The installer also maps Engine Vibration intensity to the all-engine throttle
