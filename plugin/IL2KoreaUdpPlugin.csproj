@@ -21,6 +21,11 @@
     <OutputType>Library</OutputType>
     <LangVersion>latest</LangVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- Auto-detect the normal SimHub install locations. The installer passes
+         SimHubInstallDir explicitly when SimHub is installed elsewhere. -->
+    <SimHubInstallDir Condition="'$(SimHubInstallDir)' == '' and Exists('C:\Program Files (x86)\SimHub\SimHub.Plugins.dll')">C:\Program Files (x86)\SimHub</SimHubInstallDir>
+    <SimHubInstallDir Condition="'$(SimHubInstallDir)' == '' and Exists('C:\Program Files\SimHub\SimHub.Plugins.dll')">C:\Program Files\SimHub</SimHubInstallDir>
     
     <!-- Output directly to SimHub directory for development convenience.
          Comment this out for production builds. -->
@@ -30,8 +35,8 @@
   <!-- =======================================================================
        SimHub Assembly References
        
-       IMPORTANT: Update these paths to match your SimHub installation!
-       Common locations:
+       The project detects the common locations below. The installer passes
+       SimHubInstallDir automatically for other locations:
          C:\Program Files (x86)\SimHub\
          C:\Program Files\SimHub\
          D:\SimHub\
@@ -39,28 +44,33 @@
   <ItemGroup>
     <!-- SimHub core plugin interfaces (IPlugin, IDataPlugin, PluginManager) -->
     <Reference Include="SimHub.Plugins">
-      <HintPath>C:\Program Files (x86)\SimHub\SimHub.Plugins.dll</HintPath>
+      <HintPath>$(SimHubInstallDir)\SimHub.Plugins.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
     <!-- Game data structures and common types -->
     <Reference Include="GameReaderCommon">
-      <HintPath>C:\Program Files (x86)\SimHub\GameReaderCommon.dll</HintPath>
+      <HintPath>$(SimHubInstallDir)\GameReaderCommon.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
     <!-- SimHub logging infrastructure -->
     <Reference Include="SimHub.Logging">
-      <HintPath>C:\Program Files (x86)\SimHub\SimHub.Logging.dll</HintPath>
+      <HintPath>$(SimHubInstallDir)\SimHub.Logging.dll</HintPath>
       <Private>false</Private>
     </Reference>
     
     <!-- log4net dependency for SimHub logging -->
     <Reference Include="log4net">
-      <HintPath>C:\Program Files (x86)\SimHub\log4net.dll</HintPath>
+      <HintPath>$(SimHubInstallDir)\log4net.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <Target Name="ValidateSimHubInstall" BeforeTargets="ResolveReferences"
+          Condition="!Exists('$(SimHubInstallDir)\SimHub.Plugins.dll')">
+    <Error Text="SimHub was not found. Install SimHub, or build with -p:SimHubInstallDir='C:\path\to\SimHub'." />
+  </Target>
 
   <!-- .NET Framework system assemblies for UDP networking -->
   <ItemGroup>
