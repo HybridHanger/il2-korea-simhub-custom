@@ -2,6 +2,14 @@
 
 This repository contains tools and a custom UDP plugin to integrate IL-2 Sturmovik: Korea telemetry with SimHub for tactile transducers (bass shakers).
 
+> [!IMPORTANT]
+> This is an unofficial compatibility project. It exists only because SimHub
+> did not provide official IL-2 Sturmovik: Korea support when the project was
+> created. Before installing it, check SimHub's current
+> [supported-game list](https://www.simhubdash.com/supported-games/) and release
+> notes. If SimHub now includes official support for IL-2 Korea, we recommend
+> using the official integration instead of this project.
+
 > [!WARNING]
 > Use this project at your own risk. It has been tested only with tactile transducers, not motion platforms. Motion-platform output can move a rig unexpectedly or beyond safe limits if telemetry, axis direction, scaling, or limits are configured incorrectly. If you choose to use it with a motion platform, begin with the platform disabled or physically secured, use conservative limits and gains, verify every axis at low output, and keep an accessible emergency stop.
 
