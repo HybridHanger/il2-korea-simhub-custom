@@ -7,18 +7,12 @@ This repository contains tools and a custom UDP plugin to integrate IL-2 Sturmov
 
 ## Installation
 
-The installer handles the plugin build, SimHub installation, game telemetry configuration, and ShakeIt bass-shaker profile. It automatically creates backups before changing configuration files.
+The guided Windows installer handles the SimHub plugin, IL-2 telemetry configuration, four-transducer ShakeIt profile, and throttle binding. It is one self-contained executable: users do not need Python, PowerShell, the .NET runtime, or the source repository. It creates timestamped backups before changing existing configuration files.
 
-1. Install SimHub, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and Python 3. Download or clone this repository.
+1. Install SimHub and obtain `IL2KoreaSetup.exe` from a project release (or
+   build it using the maintainer instructions linked below).
 
-2. Close SimHub and IL-2 Korea. Open PowerShell **as Administrator**, change to this repository's folder, then run:
-
-   ```powershell
-   Set-ExecutionPolicy -Scope Process Bypass
-   .\tools\Install-IL2KoreaSimHub.ps1
-   ```
-
-   The script finds SimHub in its normal installation locations, builds and installs the plugin, backs up and updates IL-2 Korea's `startup.cfg`, then applies the ShakeIt profile to your active SimHub profile.
+2. Close SimHub and IL-2 Korea, then double-click `IL2KoreaSetup.exe`. Accept the Windows administrator prompt and follow the detected-path and confirmation prompts.
 
 3. Start SimHub, then IL-2 Korea. In SimHub's Property Explorer, verify that
    `IL2KoreaPlugin.IL2Korea.IsReceiving` and
@@ -28,17 +22,16 @@ The installer handles the plugin build, SimHub installation, game telemetry conf
 
 ### If automatic detection fails
 
-The installer does not require source-file edits. Supply the installation folders directly:
+Enter the requested SimHub or IL-2 installation folder in the setup window. Advanced users can also supply the paths at a terminal:
 
-```powershell
-.\tools\Install-IL2KoreaSimHub.ps1 -SimHubPath 'D:\SimHub' -GamePath 'D:\Games\IL2Series'
+```text
+IL2KoreaSetup.exe --simhub "D:\SimHub" --game "D:\Games\IL2Series"
 ```
 
-If Python is unavailable, the installer completes the plugin and game setup but skips the optional ShakeIt profile. Install Python and run it again with `-SkipGameConfig` to add the profile later.
-
 The installer also maps Engine Vibration intensity to the all-engine throttle
-axis configured in `current.map`. If that axis runs backward in SimHub, close
-SimHub and rerun `python tools\Sync_IL2_Throttle.py --invert`.
+axis configured in `current.map`. See
+[`docs/windows-installer.md`](docs/windows-installer.md) for command-line
+options, backup behavior, and maintainer build instructions.
 
 The supplied effects and values target tactile transducers. Do not treat the included motion-related mappings as safe motion-platform presets.
 
@@ -90,4 +83,6 @@ filtered signals. In addition to the motion-derived properties, it exposes
 `IL2KoreaPlugin.IL2Korea` namespace.
 
 ### 2. SimHub Profile Injector (`tools/inject_simhub.py`)
-A python script that safely modifies the active SimHub `ShakeITBassShakersSettingsV2.json` to inject advanced formulas for Custom Effects.
+A legacy developer utility that modifies the active SimHub
+`ShakeITBassShakersSettingsV2.json`. Normal installation uses the standalone
+Windows setup executable instead.
