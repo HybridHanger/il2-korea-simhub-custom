@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <AssemblyName>IL2KoreaSetup</AssemblyName>
+    <AssemblyName>HH-SimHub-IL2Korea-Setup</AssemblyName>
     <RootNamespace>IL2KoreaSetup</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
