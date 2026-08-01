@@ -1,13 +1,13 @@
 # Windows installer
 
-`IL2KoreaSetup.exe` is the normal installation path. It contains the compiled
+`HH-SimHub-IL2Korea-Setup.exe` is the normal installation path. It contains the compiled
 SimHub plugin and four-transducer tactile profile, so the destination computer
 does not need Python, PowerShell, the .NET runtime, or a copy of this repository.
 
 ## Guided setup
 
 1. Close SimHub and IL-2 Korea.
-2. Run `IL2KoreaSetup.exe` and accept the administrator prompt.
+2. Run `HH-SimHub-IL2Korea-Setup.exe` and accept the administrator prompt.
 3. Confirm the detected SimHub and IL-2 locations, or enter their installation
    folders when prompted.
 4. Review the summary and approve the installation.
@@ -29,7 +29,7 @@ warning; release artifacts should be code-signed before broad distribution.
 ## Command-line options
 
 ```text
-IL2KoreaSetup.exe [options]
+HH-SimHub-IL2Korea-Setup.exe [options]
   --simhub PATH          SimHub installation directory
   --game PATH            IL-2 Korea installation directory
   --skip-game-config     Do not edit startup.cfg
@@ -54,7 +54,8 @@ Maintainers need the .NET 8 SDK and a local SimHub installation containing
 
 If SimHub is installed elsewhere, set `SIMHUB_INSTALL_DIR` first. The script
 builds the plugin, publishes a self-contained Windows x64 single-file
-executable to `build\setup\IL2KoreaSetup.exe`, and prints its SHA-256 hash.
+executable to `build\setup\HH-SimHub-IL2Korea-Setup.exe`, and prints its
+SHA-256 hash.
 
 Run the installer integration checks with:
 
